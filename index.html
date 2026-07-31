@@ -42,6 +42,10 @@ p.aside{font-size:14.5px;color:var(--dim)}
 .artifact .a{color:var(--clay-text)}
 .artifact-label{font-family:"Cascadia Code",Consolas,ui-monospace,monospace;font-size:11px;letter-spacing:.1em;color:var(--dim);margin-bottom:10px}
 
+figure{margin:26px 0}
+figure img{width:100%;display:block;border:1px solid var(--rule);border-radius:6px}
+figcaption{font-family:"Cascadia Code",Consolas,ui-monospace,monospace;font-size:12px;line-height:1.7;color:var(--dim);margin-top:9px;letter-spacing:.03em}
+
 .wl{color:var(--link);text-decoration:none;white-space:nowrap}
 .wl::before{content:"[[";opacity:.45}
 .wl::after{content:"]]";opacity:.45}
@@ -88,6 +92,10 @@ footer a{color:var(--clay-text)}
   <div class="eyebrow">§ 02 · 架構</div>
   <h2>目錄本身就是架構</h2>
   <p>整套系統長在一個 Obsidian vault 裡，Claude 直接讀寫這些檔案。AI 的入口是一份 CLAUDE.md：先給地圖和全域規則，各資料夾再各管各的細則。</p>
+  <figure>
+    <img src="assets/hot-cache.png" alt="熱快取檔案的開頭" loading="lazy">
+    <figcaption>另一個入口是「熱快取」：每個 session 開場先讀的 500 字，寫著現在做到哪、接下來接什麼。AI 沒有記憶，這一頁就是它的工作記憶，每次收尾覆寫刷新。</figcaption>
+  </figure>
   <div class="artifact">
     <div class="artifact-label">vault 目錄（節錄）</div>
     <pre>vault/
@@ -106,10 +114,32 @@ footer a{color:var(--clay-text)}
   </div>
   <p>研究入口只有一句話：「研究 XXX」。router 判斷主體是公司、歷史、政治還是當代主題，分流到對的管線。產出落進 <a class="wl">知識庫</a>、<a class="wl">歷史研究</a>、<a class="wl">公司研究</a>、<a class="wl">總體經濟</a>、<a class="wl">政治</a> 五個領域，彼此靠雙向連結互連，不合併。</p>
   <p class="aside">哪個主題累積得夠深，就「畢業」長成自己的領域樹。總體經濟和政治都是這樣長出來的。</p>
+  <figure>
+    <img src="assets/graph.png" alt="vault 連結圖譜" loading="lazy">
+    <figcaption>整個 vault 的連結圖譜。一個點是一則筆記，一條線是一個 [[連結]]；聚成團的就是各領域，外圈散點是還沒長進網絡的新筆記。</figcaption>
+  </figure>
 </section>
 
 <section>
-  <div class="eyebrow">§ 03 · 規矩</div>
+  <div class="eyebrow">§ 03 · 筆記</div>
+  <h2>裡面的筆記長什麼樣</h2>
+  <p>每一則筆記開頭都有一句「精華」：把整篇的結論壓成一行，掃索引就能讀到重點。以下拿三個畫面當例子。</p>
+  <figure>
+    <img src="assets/note-politics.png" alt="以色列司法政治筆記" loading="lazy">
+    <figcaption>一則政治領域的筆記（以色列的司法政治）。開頭是精華，接著「鏡頭」註明這一塊用哪套學術方法論在看；紫色底線的字都是通往其他筆記的雙向連結。</figcaption>
+  </figure>
+  <figure>
+    <img src="assets/kb-maturity.png" alt="知識庫依成熟度排列" loading="lazy">
+    <figcaption>知識庫索引，89 則，依成熟度分層：萌芽、種子、常青。筆記有生命週期，會隨研究累積往上長。</figcaption>
+  </figure>
+  <figure>
+    <img src="assets/history-index.png" alt="歷史研究事件索引" loading="lazy">
+    <figcaption>歷史研究的事件索引，108 條。1069 年王安石變法和 2026 年的美伊戰爭用同一套 schema：一句精華、一個年份、一組標籤。</figcaption>
+  </figure>
+</section>
+
+<section>
+  <div class="eyebrow">§ 04 · 規矩</div>
   <h2>讓它長大而不亂掉的規矩</h2>
   <dl>
     <dt>樂觀並行控制</dt>
@@ -125,7 +155,7 @@ footer a{color:var(--clay-text)}
 </section>
 
 <section>
-  <div class="eyebrow">§ 04 · 自動化</div>
+  <div class="eyebrow">§ 05 · 自動化</div>
   <h2>我起床前，數據已經跑完</h2>
   <p>每天 06:45，排程喚醒 Python 抓全市場數據，寫進 CSV 時間序列，回填每份研究筆記的股價與財報；07:00 換 headless Claude 接手補經濟數據，三道驗證都過了，才寫進正典。</p>
   <div class="artifact">
@@ -137,10 +167,23 @@ footer a{color:var(--clay-text)}
        <span class="c">三關驗證：雙源交叉 / 口徑一致 / 哨兵範圍</span>
        <span class="c">全過 → 寫入正典；沒過 → 留報告等人工抽查</span></pre>
   </div>
+  <p>這條管線餵出來的東西，人這邊看到的是這些畫面：</p>
+  <figure>
+    <img src="assets/dashboard.png" alt="全世界總經儀表板" loading="lazy">
+    <figcaption>全世界總經儀表板。上排是各國 GDP 卡，下面是每個指標的最新值與近 24 期走勢；頁面直接讀排程寫入的 CSV，打開就是最新狀態。</figcaption>
+  </figure>
+  <figure>
+    <img src="assets/calendar.png" alt="經濟發布月曆" loading="lazy">
+    <figcaption>經濟發布月曆。哪一天發什麼數據、市場預期多少、上期多少，發布後回填實值；配色按日期分組，排程自動維護。</figcaption>
+  </figure>
+  <figure>
+    <img src="assets/stocks.png" alt="公司研究市值快照" loading="lazy">
+    <figcaption>公司研究的市值快照。柱狀圖不是手畫的：它讀每份公司筆記 frontmatter 裡的市值欄位自動排序，股價每天早上刷新一次。</figcaption>
+  </figure>
 </section>
 
 <section>
-  <div class="eyebrow">§ 05 · 分工</div>
+  <div class="eyebrow">§ 06 · 分工</div>
   <h2>兩個 AI，各管一攤</h2>
   <table>
     <tr><th>環境</th><th>擅長</th></tr>
@@ -151,7 +194,7 @@ footer a{color:var(--clay-text)}
 </section>
 
 <section>
-  <div class="eyebrow">§ 06 · 後記</div>
+  <div class="eyebrow">§ 07 · 後記</div>
   <h2>它還在長</h2>
   <p>我只是想把研究做得省力一點，做著做著，它長成了一套系統。架構版本號每隔幾週往上跳一格，這一頁寫的是 v8 時期的樣子。</p>
 </section>
