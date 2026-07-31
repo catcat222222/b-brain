@@ -4,237 +4,162 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>B Brain · 會自我更新的投資研究系統</title>
-<meta name="description" content="出於興趣，我用 Claude 和 Obsidian 把自己的投資研究搭成一套會自我更新的系統。這一頁是它的構造。">
+<meta name="description" content="我平常自己做投資研究，筆記越堆越多之後開始好奇：能不能讓 AI 把整套流程接起來？這一頁是目前搭出來的樣子。">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-:root{--clay:#D97757;--clay-lt:#E89B82;--obs:#8B5CF6;--obs-lt:#A78BFA;--ink:#ECE6DF;--dim:#9b93a6;--bg:#0f0b15}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
-canvas#bg{position:fixed;inset:0;z-index:-1;pointer-events:none}
-.glow{position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(50% 40% at 12% 8%,rgba(217,119,87,.16),transparent 60%),radial-gradient(55% 45% at 90% 92%,rgba(139,92,246,.18),transparent 60%)}
-#prog{position:fixed;top:0;left:0;height:3px;width:0;z-index:20;background:linear-gradient(90deg,var(--clay),var(--obs));box-shadow:0 0 12px rgba(217,119,87,.5)}
-.brandmark{position:fixed;top:15px;right:20px;z-index:20;font-size:11px;letter-spacing:.18em;font-weight:700;color:var(--dim);display:flex;align-items:center;gap:7px}
-.brandmark i{width:7px;height:7px;border-radius:50%;display:inline-block}
-.bm-c{background:var(--clay);box-shadow:0 0 8px var(--clay)}
-.bm-o{background:var(--obs);box-shadow:0 0 8px var(--obs)}
+:root{
+  --paper:#FFFFFF;
+  --ink:#1F1B17;
+  --dim:#6E675E;
+  --clay:#C65D3B;
+  --clay-text:#A94E2F;
+  --link:#6B4FBB;
+  --rule:#E5E0D8;
+  --block:#FAF8F5;
+}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);font-family:"Segoe UI","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;font-size:17px;line-height:1.85;-webkit-font-smoothing:antialiased}
+.mono{font-family:"Cascadia Code",Consolas,ui-monospace,"Courier New",monospace;font-variant-numeric:tabular-nums}
+.page{max-width:44em;margin:0 auto;padding:72px 24px 96px}
 
-.scene{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:clamp(28px,6vw,80px);position:relative}
-.wrap{width:100%;max-width:1000px}
-.kick{font-size:12px;letter-spacing:.32em;font-weight:700;color:var(--clay-lt);margin-bottom:18px}
-h2{font-size:clamp(28px,5vw,52px);font-weight:800;line-height:1.12;letter-spacing:.01em}
-.lead{margin-top:18px;font-size:clamp(15px,2vw,19px);color:var(--dim);line-height:1.7;max-width:680px;margin-left:auto;margin-right:auto}
-.grad{background:linear-gradient(92deg,var(--clay-lt),var(--obs-lt) 60%,#c9a6f5);-webkit-background-clip:text;background-clip:text;color:transparent}
+header{margin-bottom:72px}
+.meta{font-family:"Cascadia Code",Consolas,ui-monospace,monospace;font-size:12px;letter-spacing:.08em;color:var(--dim)}
+.meta .acc{color:var(--clay-text)}
+h1{font-size:clamp(34px,7vw,54px);font-weight:800;line-height:1.15;margin:20px 0 6px;letter-spacing:.01em}
+.subtitle{font-size:clamp(16px,3vw,20px);color:var(--dim);font-weight:400;margin-bottom:28px}
+.hook{max-width:36em}
+.colophon{margin-top:26px;font-family:"Cascadia Code",Consolas,ui-monospace,monospace;font-size:12.5px;color:var(--dim);letter-spacing:.04em}
 
-.reveal{opacity:0;transform:translateY(30px);transition:opacity .85s cubic-bezier(.2,.7,.2,1),transform .85s cubic-bezier(.2,.7,.2,1)}
-.scene.in .reveal{opacity:1;transform:none}
+section{margin:64px 0;padding-top:40px;border-top:1px solid var(--rule)}
+.eyebrow{font-family:"Cascadia Code",Consolas,ui-monospace,monospace;font-size:12px;letter-spacing:.14em;color:var(--clay-text);margin-bottom:14px}
+h2{font-size:clamp(21px,4vw,26px);font-weight:800;line-height:1.3;margin-bottom:18px}
+p{margin:14px 0;max-width:38em}
+p.aside{font-size:14.5px;color:var(--dim)}
 
-/* hero */
-.hero h1{font-size:clamp(64px,13vw,150px);font-weight:900;line-height:.95;letter-spacing:.02em;background:linear-gradient(96deg,var(--clay) 5%,var(--clay-lt),var(--obs-lt) 70%,#d6b6fb);background-size:240% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 8s linear infinite}
-@keyframes shine{to{background-position:240% center}}
-.hero .chip{display:inline-flex;align-items:center;gap:12px;font-size:13px;letter-spacing:.24em;font-weight:700;color:var(--dim);margin-bottom:30px;padding:9px 18px;border:1px solid rgba(255,255,255,.12);border-radius:100px;background:rgba(255,255,255,.03);backdrop-filter:blur(8px)}
-.hero .chip i{width:9px;height:9px;border-radius:50%}
-.hero .sub{margin-top:24px;font-size:clamp(16px,2.4vw,22px);color:#cdc4ba;letter-spacing:.04em}
-.hero .hook{margin-top:30px;font-size:clamp(14px,1.9vw,18px);color:var(--dim);max-width:600px;line-height:1.7;margin-left:auto;margin-right:auto}
-.cue{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--dim);letter-spacing:.15em;animation:bob 1.8s ease-in-out infinite;display:flex;flex-direction:column;align-items:center;gap:8px}
-.cue .chev{width:10px;height:10px;border-right:2px solid var(--dim);border-bottom:2px solid var(--dim);transform:rotate(45deg)}
-@keyframes bob{0%,100%{transform:translateX(-50%) translateY(0);opacity:.5}50%{transform:translateX(-50%) translateY(8px);opacity:1}}
+.artifact{background:var(--block);border:1px solid var(--rule);border-radius:6px;padding:18px 20px;margin:24px 0;overflow-x:auto}
+.artifact pre{font-family:"Cascadia Code",Consolas,ui-monospace,monospace;font-size:13px;line-height:1.75;color:var(--ink);font-variant-numeric:tabular-nums}
+.artifact .c{color:var(--dim)}
+.artifact .a{color:var(--clay-text)}
+.artifact-label{font-family:"Cascadia Code",Consolas,ui-monospace,monospace;font-size:11px;letter-spacing:.1em;color:var(--dim);margin-bottom:10px}
 
-/* cards */
-.cards{display:grid;gap:16px;margin-top:44px}
-.c3{grid-template-columns:repeat(3,1fr)}
-.c4{grid-template-columns:repeat(4,1fr)}
-.card{padding:26px 22px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(9px);text-align:left;transition:transform .3s,border-color .3s,box-shadow .3s}
-.card:hover{transform:translateY(-4px);border-color:rgba(217,119,87,.4);box-shadow:0 14px 40px -16px rgba(217,119,87,.4)}
-.card .num{font-size:14px;font-weight:900;letter-spacing:.14em;background:linear-gradient(92deg,var(--clay-lt),var(--obs-lt));-webkit-background-clip:text;background-clip:text;color:transparent}
-.card h3{margin-top:14px;font-size:18px;font-weight:700}
-.card p{margin-top:8px;font-size:13.5px;color:var(--dim);line-height:1.6}
-.note{margin-top:30px;font-size:13px;color:#8c8478;letter-spacing:.02em}
+.wl{color:var(--link);text-decoration:none;white-space:nowrap}
+.wl::before{content:"[[";opacity:.45}
+.wl::after{content:"]]";opacity:.45}
 
-/* hub / five domains */
-.router-chip{display:inline-block;margin:38px auto 0;padding:12px 22px;border-radius:100px;font-size:14px;font-weight:700;color:var(--clay-lt);border:1px solid rgba(217,119,87,.4);background:rgba(217,119,87,.08);box-shadow:0 0 30px -8px rgba(217,119,87,.5)}
-.branches{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:46px}
-.dom{position:relative;padding:24px 12px 20px;border-radius:14px;background:rgba(139,92,246,.06);border:1px solid rgba(139,92,246,.22);text-align:center;transition:transform .3s,box-shadow .3s,border-color .3s}
-.dom:hover{transform:translateY(-4px);border-color:var(--obs-lt);box-shadow:0 0 26px -6px rgba(139,92,246,.6)}
-.dom::before{content:"";position:absolute;top:-24px;left:50%;width:1px;height:24px;background:linear-gradient(var(--clay),transparent);transform:translateX(-50%)}
-.dom .spark{position:absolute;top:-24px;left:50%;width:5px;height:5px;border-radius:50%;background:var(--clay);box-shadow:0 0 9px var(--clay);transform:translate(-50%,-24px);opacity:0}
-.scene.in .dom .spark{animation:flow 2.1s linear infinite}
-@keyframes flow{0%{transform:translate(-50%,-24px);opacity:0}12%{opacity:1}88%{opacity:1}100%{transform:translate(-50%,6px);opacity:0}}
-.dom .g{font-size:28px;font-weight:900;background:linear-gradient(135deg,var(--clay-lt),var(--obs-lt));-webkit-background-clip:text;background-clip:text;color:transparent}
-.dom b{display:block;margin-top:10px;font-size:15px}
-.dom small{display:block;margin-top:5px;font-size:11px;color:var(--dim);line-height:1.4}
+dl{margin:24px 0}
+dt{font-weight:700;margin-top:22px}
+dd{margin:6px 0 0;color:var(--ink);max-width:38em}
+dd .why{color:var(--dim);font-size:14.5px}
 
-/* automation */
-.live{display:inline-flex;align-items:center;gap:10px;margin-top:34px;font-size:14px;color:#cfc6bd;font-weight:600}
-.live i{width:9px;height:9px;border-radius:50%;background:#5ec98a;animation:ping 1.9s infinite}
-@keyframes ping{0%{box-shadow:0 0 0 0 rgba(94,201,138,.6)}70%{box-shadow:0 0 0 11px rgba(94,201,138,0)}100%{box-shadow:0 0 0 0 rgba(94,201,138,0)}}
-.flowline{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:26px}
-.flowline span{padding:10px 18px;border-radius:100px;font-size:14px;font-weight:600;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12)}
+table{border-collapse:collapse;margin:24px 0;width:100%;max-width:38em;font-size:15px}
+th,td{text-align:left;padding:10px 14px 10px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-family:"Cascadia Code",Consolas,ui-monospace,monospace;font-size:12px;letter-spacing:.1em;color:var(--dim);font-weight:600}
 
-/* collab */
-.collab{display:grid;grid-template-columns:1fr auto 1fr;gap:18px;align-items:center;margin-top:44px}
-.cg{padding:28px 24px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(9px);text-align:center}
-.cg .dot{width:11px;height:11px;border-radius:50%;display:inline-block}
-.cg .dot.c{background:var(--clay);box-shadow:0 0 12px var(--clay)}
-.cg .dot.o{background:var(--obs);box-shadow:0 0 12px var(--obs)}
-.cg b{display:block;margin-top:12px;font-size:19px}
-.cg small{display:block;margin-top:8px;font-size:13px;color:var(--dim);line-height:1.6}
-.xchg{color:var(--obs-lt);animation:sway 2.6s ease-in-out infinite;display:flex;align-items:center}
-.xchg svg{filter:drop-shadow(0 0 10px rgba(167,139,250,.8))}
-@keyframes sway{0%,100%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
+footer{margin-top:80px;padding-top:28px;border-top:1px solid var(--rule)}
+footer p{font-family:"Cascadia Code",Consolas,ui-monospace,monospace;font-size:12.5px;color:var(--dim)}
+footer a{color:var(--clay-text)}
 
-/* finale */
-.big{font-size:clamp(30px,5.5vw,60px);font-weight:900;line-height:1.2;letter-spacing:.01em}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:50px}
-.stat b{display:block;font-size:clamp(30px,5vw,46px);font-weight:900;background:linear-gradient(92deg,var(--clay-lt),var(--obs-lt));-webkit-background-clip:text;background-clip:text;color:transparent}
-.stat b.t{font-size:clamp(20px,3vw,28px)}
-.stat span{display:block;margin-top:8px;font-size:12px;color:var(--dim);letter-spacing:.06em}
-.tagline{margin-top:52px;font-size:clamp(13px,1.8vw,16px);letter-spacing:.22em;font-weight:700;color:var(--dim)}
-.signature{margin-top:18px;font-size:12px;color:#6f6862;letter-spacing:.1em}
-
-@media(max-width:760px){.c3,.c4,.branches,.collab,.stats{grid-template-columns:1fr}.collab .xchg{transform:rotate(90deg);justify-content:center}}
-@media(prefers-reduced-motion:reduce){.reveal{opacity:1!important;transform:none!important;transition:none!important}*{animation-duration:.001s!important}}
+@media(max-width:600px){
+  .page{padding:48px 18px 72px}
+  section{margin:48px 0;padding-top:32px}
+}
 </style>
 </head>
 <body>
-<canvas id="bg"></canvas>
-<div class="glow"></div>
-<div id="prog"></div>
-<div class="brandmark"><i class="bm-c"></i>CLAUDE<span style="opacity:.5">×</span><i class="bm-o"></i>OBSIDIAN</div>
+<div class="page">
 
-<main>
-  <!-- HERO -->
-  <section class="scene hero in">
-    <div class="wrap">
-      <div class="chip reveal"><i class="bm-c"></i>CLAUDE<span style="opacity:.5">×</span><i class="bm-o"></i>OBSIDIAN</div>
-      <h1>B Brain</h1>
-      <div class="sub reveal" style="transition-delay:.15s">投資研究的第二顆腦</div>
-      <p class="hook reveal" style="transition-delay:.3s">我平常自己做投資研究，筆記越堆越多之後開始好奇：能不能讓 AI 把整套流程接起來？這一頁是目前搭出來的樣子。</p>
-    </div>
-    <div class="cue"><span>向下滾動</span><span class="chev"></span></div>
-  </section>
+<header>
+  <div class="meta"><span class="acc">B BRAIN</span> · 個人專案 · CLAUDE × OBSIDIAN</div>
+  <h1>B Brain</h1>
+  <div class="subtitle">會自我更新的投資研究系統</div>
+  <p class="hook">我平常自己做投資研究，筆記越堆越多之後開始好奇：能不能讓 AI 把整套流程接起來？這一頁是目前搭出來的樣子。</p>
+  <div class="colophon">5 個研究領域 · 30+ 自動化 skills · 每日排程更新 · 架構版本 v1 → v8</div>
+</header>
 
-  <!-- PROBLEM -->
-  <section class="scene">
-    <div class="wrap">
-      <div class="kick reveal">起點</div>
-      <h2 class="reveal" style="transition-delay:.08s">每天都在煩我的<span class="grad">三件事</span></h2>
-      <div class="cards c3">
-        <div class="card reveal" style="transition-delay:.15s"><div class="num">01</div><h3>資訊過載</h3><p>新聞、研報、數據每天湧進來。我讀不完，也想不起來哪些看過。</p></div>
-        <div class="card reveal" style="transition-delay:.25s"><div class="num">02</div><h3>知識散落</h3><p>筆記散在十幾個地方，彼此不認識。三個月前寫的東西，跟沒寫過一樣。</p></div>
-        <div class="card reveal" style="transition-delay:.35s"><div class="num">03</div><h3>重複勞動</h3><p>抓數據、更新股價財報，同樣的動作每天重複。我做膩了。</p></div>
-      </div>
-    </div>
-  </section>
+<section>
+  <div class="eyebrow">§ 01 · 起點</div>
+  <h2>每天都在煩我的三件事</h2>
+  <p>新聞、研報、數據每天湧進來。我讀不完，也想不起來哪些看過。</p>
+  <p>筆記散在十幾個地方，彼此不認識。三個月前寫的東西，跟沒寫過一樣。</p>
+  <p>抓數據、更新股價財報，同樣的動作每天重複。我做膩了。</p>
+</section>
 
-  <!-- SYSTEM / FIVE DOMAINS -->
-  <section class="scene">
-    <div class="wrap">
-      <div class="kick reveal">架構</div>
-      <h2 class="reveal" style="transition-delay:.08s">一個入口，<span class="grad">五個研究領域</span></h2>
-      <div class="router-chip reveal" style="transition-delay:.16s">一句「研究 XXX」，router 判斷主體、分流到對的管線</div>
-      <div class="branches">
-        <div class="dom reveal" style="transition-delay:.24s"><span class="spark" style="animation-delay:0s"></span><div class="g">知</div><b>知識庫</b><small>對世界的分析理解</small></div>
-        <div class="dom reveal" style="transition-delay:.32s"><span class="spark" style="animation-delay:.4s"></span><div class="g">史</div><b>歷史研究</b><small>史實的原始材料</small></div>
-        <div class="dom reveal" style="transition-delay:.4s"><span class="spark" style="animation-delay:.8s"></span><div class="g">司</div><b>公司研究</b><small>可投資標的與運營機器</small></div>
-        <div class="dom reveal" style="transition-delay:.48s"><span class="spark" style="animation-delay:1.2s"></span><div class="g">經</div><b>總體經濟</b><small>各國指標的常青判讀</small></div>
-        <div class="dom reveal" style="transition-delay:.56s"><span class="spark" style="animation-delay:1.6s"></span><div class="g">政</div><b>政治</b><small>各國政治體系判讀</small></div>
-      </div>
-      <p class="note reveal" style="transition-delay:.64s">五個領域靠 [[雙向連結]] 互連，不合併。哪個主題累積得夠深，就「畢業」長成自己的領域樹。</p>
-    </div>
-  </section>
+<section>
+  <div class="eyebrow">§ 02 · 架構</div>
+  <h2>目錄本身就是架構</h2>
+  <p>整套系統長在一個 Obsidian vault 裡，Claude 直接讀寫這些檔案。AI 的入口是一份 CLAUDE.md：先給地圖和全域規則，各資料夾再各管各的細則。</p>
+  <div class="artifact">
+    <div class="artifact-label">vault 目錄（節錄）</div>
+    <pre>vault/
+├── 熱快取.md            <span class="c"># 每個 session 開場先讀的 500 字</span>
+├── 研究/
+│   ├── 知識庫/          <span class="c"># 對世界的分析理解</span>
+│   ├── 歷史研究/        <span class="c"># 史實的原始材料</span>
+│   ├── 公司研究/        <span class="c"># 一間公司一檔，數據自動回填</span>
+│   ├── 總體經濟/        <span class="c"># 一國一指標一檔</span>
+│   └── 政治/            <span class="c"># 一國一塊一檔</span>
+├── 數據/金融與經濟/     <span class="c"># 三層 CSV，排程每日寫入</span>
+├── 日記/
+│   ├── 架構日誌/        <span class="c"># 版本化：v1.0 一路長到 v8</span>
+│   └── 機器日誌.md      <span class="c"># append-only，一行一筆檔案變更</span>
+└── CLAUDE.md            <span class="c"># AI 的入口：地圖與全域規則</span></pre>
+  </div>
+  <p>研究入口只有一句話：「研究 XXX」。router 判斷主體是公司、歷史、政治還是當代主題，分流到對的管線。產出落進 <a class="wl">知識庫</a>、<a class="wl">歷史研究</a>、<a class="wl">公司研究</a>、<a class="wl">總體經濟</a>、<a class="wl">政治</a> 五個領域，彼此靠雙向連結互連，不合併。</p>
+  <p class="aside">哪個主題累積得夠深，就「畢業」長成自己的領域樹。總體經濟和政治都是這樣長出來的。</p>
+</section>
 
-  <!-- ENGINEERING -->
-  <section class="scene">
-    <div class="wrap">
-      <div class="kick reveal">治理</div>
-      <h2 class="reveal" style="transition-delay:.08s">讓它長大<span class="grad">而不亂掉</span>的規矩</h2>
-      <div class="cards c4">
-        <div class="card reveal" style="transition-delay:.15s"><div class="num">01</div><h3>樂觀並行控制</h3><p>並行 session、手動編輯、排程任務同時寫入。讀前比對、事後對帳，誰也不覆蓋誰。</p></div>
-        <div class="card reveal" style="transition-delay:.23s"><div class="num">02</div><h3>Skill 依賴註冊</h3><p>每支 skill 登記它讀寫哪些資料夾。重構目錄時，一眼看出誰會斷鏈。</p></div>
-        <div class="card reveal" style="transition-delay:.31s"><div class="num">03</div><h3>版本化架構</h3><p>每次架構升級記版本號與日誌。系統怎麼演進，翻日誌就能追。</p></div>
-        <div class="card reveal" style="transition-delay:.39s"><div class="num">04</div><h3>人機分工協議</h3><p>兩個 AI 環境能力不同，交辦走固定的橋樑與集中區，協作不踩線。</p></div>
-      </div>
-      <p class="note reveal" style="transition-delay:.47s">這些規矩多半是系統出過一次事之後才補的，每一條背後都有一個踩過的坑。</p>
-    </div>
-  </section>
+<section>
+  <div class="eyebrow">§ 03 · 規矩</div>
+  <h2>讓它長大而不亂掉的規矩</h2>
+  <dl>
+    <dt>樂觀並行控制</dt>
+    <dd>並行 session、手動編輯、排程任務同時寫入。讀前比對、事後對帳，誰也不覆蓋誰。</dd>
+    <dt>Skill 依賴註冊</dt>
+    <dd>每支 skill 登記它讀寫哪些資料夾。重構目錄時，一眼看出誰會斷鏈。</dd>
+    <dt>版本化架構</dt>
+    <dd>每次架構升級記版本號與日誌。系統怎麼演進，翻日誌就能追。</dd>
+    <dt>人機分工協議</dt>
+    <dd>兩個 AI 環境能力不同，交辦走固定的橋樑與集中區，協作不踩線。</dd>
+  </dl>
+  <p class="aside">這些規矩多半是系統出過一次事之後才補的，每一條背後都有一個踩過的坑。</p>
+</section>
 
-  <!-- AUTOMATION -->
-  <section class="scene">
-    <div class="wrap">
-      <div class="kick reveal">自動化</div>
-      <h2 class="reveal" style="transition-delay:.08s">我起床前，<span class="grad">數據已經跑完</span></h2>
-      <div class="live reveal" style="transition-delay:.16s"><i></i>每日排程 · 自動運轉</div>
-      <div class="flowline reveal" style="transition-delay:.24s"><span>指數</span><span>利率</span><span>匯率</span><span>商品</span><span>加密</span><span>經濟數據</span></div>
-      <p class="lead reveal" style="transition-delay:.32s">每天 06:45，排程喚醒 Python 抓全市場數據，寫進 CSV 時間序列，回填每份研究筆記的股價與財報；07:00 換 headless Claude 接手補經濟數據，雙源交叉、口徑、哨兵三道驗證都過了，才寫進正典。</p>
-      <div class="stats" style="margin-top:40px">
-        <div class="stat reveal" style="transition-delay:.4s"><b data-c="6">6</b><span>資產類別</span></div>
-        <div class="stat reveal" style="transition-delay:.46s"><b data-c="3">3</b><span>層 CSV 結構</span></div>
-        <div class="stat reveal" style="transition-delay:.52s"><b class="t">06:45</b><span>機械層抓數</span></div>
-        <div class="stat reveal" style="transition-delay:.58s"><b class="t">07:00</b><span>AI 補件層</span></div>
-      </div>
-    </div>
-  </section>
+<section>
+  <div class="eyebrow">§ 04 · 自動化</div>
+  <h2>我起床前，數據已經跑完</h2>
+  <p>每天 06:45，排程喚醒 Python 抓全市場數據，寫進 CSV 時間序列，回填每份研究筆記的股價與財報；07:00 換 headless Claude 接手補經濟數據，三道驗證都過了，才寫進正典。</p>
+  <div class="artifact">
+    <div class="artifact-label">平日早晨的管線（示意）</div>
+    <pre><span class="a">06:45</span>  morning_update.py     <span class="c">指數 利率 匯率 商品 加密 → 日線.csv</span>
+<span class="a">06:46</span>  update-prices         <span class="c">追蹤中個股 收盤價 / PE 回填研究筆記</span>
+<span class="a">06:47</span>  早安報告              <span class="c">寫進 待閱讀/早安/，人起床再看</span>
+<span class="a">07:00</span>  econ_backfill         <span class="c">headless claude -p，補經濟數據</span>
+       <span class="c">三關驗證：雙源交叉 / 口徑一致 / 哨兵範圍</span>
+       <span class="c">全過 → 寫入正典；沒過 → 留報告等人工抽查</span></pre>
+  </div>
+</section>
 
-  <!-- HUMAN x AI -->
-  <section class="scene">
-    <div class="wrap">
-      <div class="kick reveal">人機分工</div>
-      <h2 class="reveal" style="transition-delay:.08s">兩個 AI，<span class="grad">各管一攤</span></h2>
-      <div class="collab">
-        <div class="cg reveal" style="transition-delay:.18s"><span class="dot c"></span><b>Claude Code</b><small>跑 Python · 抓數據 · 動架構 · 搬檔案</small></div>
-        <div class="xchg reveal" style="transition-delay:.26s"><svg width="34" height="20" viewBox="0 0 34 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4 3 10l5 6"/><path d="M26 4l5 6-5 6"/><path d="M3 10h28"/></svg></div>
-        <div class="cg reveal" style="transition-delay:.34s"><span class="dot o"></span><b>Cowork</b><small>編輯 Markdown · 執行 Skill · 每日簡報</small></div>
-      </div>
-      <p class="note reveal" style="transition-delay:.44s">我定了兩邊的能力邊界與交辦集中區：Code 做不了的寫給 Cowork，Cowork 做不了的寫回來。</p>
-    </div>
-  </section>
+<section>
+  <div class="eyebrow">§ 05 · 分工</div>
+  <h2>兩個 AI，各管一攤</h2>
+  <table>
+    <tr><th>環境</th><th>擅長</th></tr>
+    <tr><td>Claude Code</td><td>跑 Python、抓數據、動架構、搬檔案</td></tr>
+    <tr><td>Claude Cowork</td><td>編輯 Markdown、執行 skill、每日簡報</td></tr>
+  </table>
+  <p>我定了兩邊的能力邊界與交辦集中區：Code 做不了的寫給 Cowork，Cowork 做不了的寫回來，各自有固定的交辦檔。</p>
+</section>
 
-  <!-- FINALE -->
-  <section class="scene">
-    <div class="wrap">
-      <div class="kick reveal">後記</div>
-      <p class="big reveal" style="transition-delay:.08s">我只是想把研究做得省力一點，<br><span class="grad">做著做著，它長成了一套系統。</span></p>
-      <div class="stats">
-        <div class="stat reveal" style="transition-delay:.2s"><b data-c="5">5</b><span>研究領域</span></div>
-        <div class="stat reveal" style="transition-delay:.27s"><b data-c="30" data-suffix="+">30+</b><span>自動化 Skills</span></div>
-        <div class="stat reveal" style="transition-delay:.34s"><b class="t">樂觀並行</b><span>寫入控制</span></div>
-        <div class="stat reveal" style="transition-delay:.41s"><b class="t">版本化</b><span>架構治理</span></div>
-      </div>
-      <div class="tagline reveal" style="transition-delay:.5s">B BRAIN</div>
-      <div class="signature reveal" style="transition-delay:.58s">用 Claude 寫成 · 長在 Obsidian</div>
-    </div>
-  </section>
-</main>
+<section>
+  <div class="eyebrow">§ 06 · 後記</div>
+  <h2>它還在長</h2>
+  <p>我只是想把研究做得省力一點，做著做著，它長成了一套系統。架構版本號每隔幾週往上跳一格，這一頁寫的是 v8 時期的樣子。</p>
+</section>
 
-<script>
-// constellation background
-(function(){
-  var c=document.getElementById('bg'),x=c.getContext('2d'),w,h,pts;
-  function init(){w=c.width=innerWidth;h=c.height=innerHeight;var n=Math.min(86,Math.floor(w*h/17000));pts=[];for(var i=0;i<n;i++)pts.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.28,vy:(Math.random()-.5)*.28,o:Math.random()>.5});}
-  function draw(){
-    x.clearRect(0,0,w,h);
-    for(var i=0;i<pts.length;i++){var p=pts[i];p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1;x.beginPath();x.arc(p.x,p.y,1.5,0,7);x.fillStyle=p.o?'rgba(217,119,87,.75)':'rgba(167,139,250,.75)';x.fill();}
-    for(var a=0;a<pts.length;a++)for(var b=a+1;b<pts.length;b++){var dx=pts[a].x-pts[b].x,dy=pts[a].y-pts[b].y,d=dx*dx+dy*dy;if(d<12500){x.strokeStyle='rgba(176,150,205,'+(.16*(1-d/12500))+')';x.lineWidth=1;x.beginPath();x.moveTo(pts[a].x,pts[a].y);x.lineTo(pts[b].x,pts[b].y);x.stroke();}}
-    requestAnimationFrame(draw);
-  }
-  addEventListener('resize',init);init();draw();
-})();
-// progress bar
-(function(){
-  var bar=document.getElementById('prog');
-  addEventListener('scroll',function(){var ht=document.body.scrollHeight-innerHeight;bar.style.width=(ht>0?scrollY/ht*100:0)+'%';},{passive:true});
-})();
-// reveal + count-up on scroll
-(function(){
-  function count(scene){
-    scene.querySelectorAll('[data-c]').forEach(function(el){
-      if(el._d)return;el._d=1;var t=+el.dataset.c,sfx=el.dataset.suffix||'',n=0,step=Math.max(1,Math.round(t/30));
-      var id=setInterval(function(){n+=step;if(n>=t){n=t;clearInterval(id);}el.textContent=n+sfx;},34);
-    });
-  }
-  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');count(e.target);}});},{threshold:.3});
-  document.querySelectorAll('.scene').forEach(function(s){io.observe(s);});
-})();
-</script>
+<footer>
+  <p>用 Claude 寫成 · 長在 Obsidian · <a href="https://github.com/catcat222222/b-brain">github.com/catcat222222/b-brain</a></p>
+</footer>
+
+</div>
 </body>
 </html>
