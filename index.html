@@ -42,6 +42,23 @@ p.aside{font-size:14.5px;color:var(--dim)}
 .artifact .a{color:var(--clay-text)}
 .artifact-label{font-family:"Cascadia Code",Consolas,ui-monospace,monospace;font-size:11px;letter-spacing:.1em;color:var(--dim);margin-bottom:10px}
 
+.gallery{margin:0 0 64px}
+.viewer{position:relative;background:var(--block);border:1px solid var(--rule);border-radius:6px;aspect-ratio:16/10;overflow:hidden}
+.viewer img{width:100%;height:100%;object-fit:contain;display:block}
+.gnav{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:56px;border:0;background:rgba(31,27,23,.35);cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:4px}
+.gnav:hover{background:rgba(31,27,23,.55)}
+.gnav.prev{left:10px}
+.gnav.next{right:10px}
+.gnav i{width:10px;height:10px;border-right:2px solid #fff;border-bottom:2px solid #fff;display:block}
+.gnav.prev i{transform:rotate(135deg);margin-left:4px}
+.gnav.next i{transform:rotate(-45deg);margin-right:4px}
+.gcap{font-family:"Cascadia Code",Consolas,ui-monospace,monospace;font-size:12px;color:var(--dim);margin-top:8px;letter-spacing:.03em;font-variant-numeric:tabular-nums}
+.thumbs{display:flex;gap:8px;margin-top:10px;overflow-x:auto;padding-bottom:4px}
+.thumbs button{flex:0 0 auto;width:104px;aspect-ratio:16/10;padding:0;border:2px solid transparent;border-radius:4px;background:var(--block);cursor:pointer;opacity:.55;transition:opacity .15s,border-color .15s}
+.thumbs button img{width:100%;height:100%;object-fit:cover;display:block;border-radius:2px}
+.thumbs button:hover{opacity:.85}
+.thumbs button.on{opacity:1;border-color:var(--clay)}
+
 figure{margin:26px 0}
 figure img{width:100%;display:block;border:1px solid var(--rule);border-radius:6px}
 figcaption{font-family:"Cascadia Code",Consolas,ui-monospace,monospace;font-size:12px;line-height:1.7;color:var(--dim);margin-top:9px;letter-spacing:.03em}
@@ -79,6 +96,25 @@ footer a{color:var(--clay-text)}
   <p class="hook">我平常自己做投資研究，筆記越堆越多之後開始好奇：能不能讓 AI 把整套流程接起來？這一頁是目前搭出來的樣子。</p>
   <div class="colophon">5 個研究領域 · 30+ 自動化 skills · 每日排程更新 · 架構版本 v1 → v8</div>
 </header>
+
+<div class="gallery">
+  <div class="viewer">
+    <img src="assets/graph.png" alt="連結圖譜">
+    <button class="gnav prev" aria-label="上一張"><i></i></button>
+    <button class="gnav next" aria-label="下一張"><i></i></button>
+  </div>
+  <div class="gcap">01 / 08 · 連結圖譜</div>
+  <div class="thumbs">
+    <button class="on" data-src="assets/graph.png" data-label="連結圖譜"><img src="assets/graph.png" alt="連結圖譜縮圖" loading="lazy"></button>
+    <button data-src="assets/dashboard.png" data-label="全世界總經儀表板"><img src="assets/dashboard.png" alt="全世界總經儀表板縮圖" loading="lazy"></button>
+    <button data-src="assets/calendar.png" data-label="經濟發布月曆"><img src="assets/calendar.png" alt="經濟發布月曆縮圖" loading="lazy"></button>
+    <button data-src="assets/stocks.png" data-label="市值快照"><img src="assets/stocks.png" alt="市值快照縮圖" loading="lazy"></button>
+    <button data-src="assets/note-politics.png" data-label="政治筆記範例"><img src="assets/note-politics.png" alt="政治筆記範例縮圖" loading="lazy"></button>
+    <button data-src="assets/kb-maturity.png" data-label="知識庫索引"><img src="assets/kb-maturity.png" alt="知識庫索引縮圖" loading="lazy"></button>
+    <button data-src="assets/history-index.png" data-label="歷史事件索引"><img src="assets/history-index.png" alt="歷史事件索引縮圖" loading="lazy"></button>
+    <button data-src="assets/hot-cache.png" data-label="熱快取"><img src="assets/hot-cache.png" alt="熱快取縮圖" loading="lazy"></button>
+  </div>
+</div>
 
 <section>
   <div class="eyebrow">§ 01 · 起點</div>
@@ -204,5 +240,25 @@ footer a{color:var(--clay-text)}
 </footer>
 
 </div>
+<script>
+(function(){
+  var thumbs=[].slice.call(document.querySelectorAll('.thumbs button'));
+  var img=document.querySelector('.viewer img');
+  var cap=document.querySelector('.gcap');
+  var i=0;
+  function pad(n){return n<10?'0'+n:''+n}
+  function show(n){
+    i=(n+thumbs.length)%thumbs.length;
+    var b=thumbs[i];
+    img.src=b.dataset.src;
+    img.alt=b.dataset.label;
+    cap.textContent=pad(i+1)+' / '+pad(thumbs.length)+' · '+b.dataset.label;
+    thumbs.forEach(function(t,k){t.classList.toggle('on',k===i)});
+  }
+  thumbs.forEach(function(b,k){b.addEventListener('click',function(){show(k)})});
+  document.querySelector('.gnav.prev').addEventListener('click',function(){show(i-1)});
+  document.querySelector('.gnav.next').addEventListener('click',function(){show(i+1)});
+})();
+</script>
 </body>
 </html>
