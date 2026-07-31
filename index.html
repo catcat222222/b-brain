@@ -108,7 +108,7 @@ h2{font-size:clamp(28px,5vw,52px);font-weight:800;line-height:1.12;letter-spacin
       <div class="chip reveal"><i class="bm-c"></i>CLAUDE<span style="opacity:.5">×</span><i class="bm-o"></i>OBSIDIAN</div>
       <h1>B Brain</h1>
       <div class="sub reveal" style="transition-delay:.15s">投資研究的第二顆腦</div>
-      <p class="hook reveal" style="transition-delay:.3s">出於興趣，我用 Claude 和 Obsidian，把自己的投資研究一步步搭成一套會自我更新的系統。這一頁是它的構造。</p>
+      <p class="hook reveal" style="transition-delay:.3s">我平常自己做投資研究，筆記越堆越多之後開始好奇：能不能讓 AI 把整套流程接起來？這一頁是目前搭出來的樣子。</p>
     </div>
     <div class="cue"><span>向下滾動</span><span class="chev"></span></div>
   </section>
@@ -117,11 +117,11 @@ h2{font-size:clamp(28px,5vw,52px);font-weight:800;line-height:1.12;letter-spacin
   <section class="scene">
     <div class="wrap">
       <div class="kick reveal">起點</div>
-      <h2 class="reveal" style="transition-delay:.08s">我想解決的<span class="grad">三個老問題</span></h2>
+      <h2 class="reveal" style="transition-delay:.08s">每天都在煩我的<span class="grad">三件事</span></h2>
       <div class="cards c3">
-        <div class="card reveal" style="transition-delay:.15s"><div class="num">01</div><h3>資訊過載</h3><p>新聞、研報、數據每天湧進來，讀不完，也追不上。</p></div>
-        <div class="card reveal" style="transition-delay:.25s"><div class="num">02</div><h3>知識散落</h3><p>看過就忘。筆記躺在十幾個地方，彼此不通，累積不起來。</p></div>
-        <div class="card reveal" style="transition-delay:.35s"><div class="num">03</div><h3>重複勞動</h3><p>抓數據、更新股價財報，同樣的事每天手工做一遍。</p></div>
+        <div class="card reveal" style="transition-delay:.15s"><div class="num">01</div><h3>資訊過載</h3><p>新聞、研報、數據每天湧進來。我讀不完，也想不起來哪些看過。</p></div>
+        <div class="card reveal" style="transition-delay:.25s"><div class="num">02</div><h3>知識散落</h3><p>筆記散在十幾個地方，彼此不認識。三個月前寫的東西，跟沒寫過一樣。</p></div>
+        <div class="card reveal" style="transition-delay:.35s"><div class="num">03</div><h3>重複勞動</h3><p>抓數據、更新股價財報，同樣的動作每天重複。我做膩了。</p></div>
       </div>
     </div>
   </section>
@@ -147,14 +147,14 @@ h2{font-size:clamp(28px,5vw,52px);font-weight:800;line-height:1.12;letter-spacin
   <section class="scene">
     <div class="wrap">
       <div class="kick reveal">治理</div>
-      <h2 class="reveal" style="transition-delay:.08s">讓系統長大<span class="grad">而不崩壞</span>的設計</h2>
+      <h2 class="reveal" style="transition-delay:.08s">讓它長大<span class="grad">而不亂掉</span>的規矩</h2>
       <div class="cards c4">
         <div class="card reveal" style="transition-delay:.15s"><div class="num">01</div><h3>樂觀並行控制</h3><p>並行 session、手動編輯、排程任務同時寫入。讀前比對、事後對帳，誰也不覆蓋誰。</p></div>
         <div class="card reveal" style="transition-delay:.23s"><div class="num">02</div><h3>Skill 依賴註冊</h3><p>每支 skill 登記它讀寫哪些資料夾。重構目錄時，一眼看出誰會斷鏈。</p></div>
         <div class="card reveal" style="transition-delay:.31s"><div class="num">03</div><h3>版本化架構</h3><p>每次架構升級記版本號與日誌。系統怎麼演進，翻日誌就能追。</p></div>
         <div class="card reveal" style="transition-delay:.39s"><div class="num">04</div><h3>人機分工協議</h3><p>兩個 AI 環境能力不同，交辦走固定的橋樑與集中區，協作不踩線。</p></div>
       </div>
-      <p class="note reveal" style="transition-delay:.47s">堆檔案誰都會。系統要能長大，靠的是這一層治理。</p>
+      <p class="note reveal" style="transition-delay:.47s">這些規矩多半是系統出過一次事之後才補的，每一條背後都有一個踩過的坑。</p>
     </div>
   </section>
 
@@ -162,7 +162,7 @@ h2{font-size:clamp(28px,5vw,52px);font-weight:800;line-height:1.12;letter-spacin
   <section class="scene">
     <div class="wrap">
       <div class="kick reveal">自動化</div>
-      <h2 class="reveal" style="transition-delay:.08s">每天清晨，<span class="grad">數據自己就位</span></h2>
+      <h2 class="reveal" style="transition-delay:.08s">我起床前，<span class="grad">數據已經跑完</span></h2>
       <div class="live reveal" style="transition-delay:.16s"><i></i>每日排程 · 自動運轉</div>
       <div class="flowline reveal" style="transition-delay:.24s"><span>指數</span><span>利率</span><span>匯率</span><span>商品</span><span>加密</span><span>經濟數據</span></div>
       <p class="lead reveal" style="transition-delay:.32s">每天 06:45，排程喚醒 Python 抓全市場數據，寫進 CSV 時間序列，回填每份研究筆記的股價與財報；07:00 換 headless Claude 接手補經濟數據，雙源交叉、口徑、哨兵三道驗證都過了，才寫進正典。</p>
@@ -192,8 +192,8 @@ h2{font-size:clamp(28px,5vw,52px);font-weight:800;line-height:1.12;letter-spacin
   <!-- FINALE -->
   <section class="scene">
     <div class="wrap">
-      <div class="kick reveal">一句話</div>
-      <p class="big reveal" style="transition-delay:.08s">一個興趣，<br><span class="grad">做成了一套會自己運轉的系統。</span></p>
+      <div class="kick reveal">後記</div>
+      <p class="big reveal" style="transition-delay:.08s">我只是想把研究做得省力一點，<br><span class="grad">做著做著，它長成了一套系統。</span></p>
       <div class="stats">
         <div class="stat reveal" style="transition-delay:.2s"><b data-c="5">5</b><span>研究領域</span></div>
         <div class="stat reveal" style="transition-delay:.27s"><b data-c="30" data-suffix="+">30+</b><span>自動化 Skills</span></div>
