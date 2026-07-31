@@ -254,6 +254,8 @@ footer a{color:var(--clay-text)}
     img.alt=b.dataset.label;
     cap.textContent=pad(i+1)+' / '+pad(thumbs.length)+' · '+b.dataset.label;
     thumbs.forEach(function(t,k){t.classList.toggle('on',k===i)});
+    var tw=document.querySelector('.thumbs');
+    tw.scrollLeft=(b.offsetLeft-tw.offsetLeft)-(tw.clientWidth-b.offsetWidth)/2;
   }
   thumbs.forEach(function(b,k){b.addEventListener('click',function(){show(k)})});
   document.querySelector('.gnav.prev').addEventListener('click',function(){show(i-1)});
