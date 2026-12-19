@@ -261,19 +261,19 @@ function renderProjects(list) {
   const act = list.filter(p => p["狀態"] !== "完成");
   document.getElementById("projMore").innerHTML = oLink("專案索引", "專案索引");
   document.getElementById("projects").innerHTML = act.map(p => {
-    const on = p["狀態"] === "進行中";
+    const on = true;  // 公開版不帶狀態，一律正常樣式
     const ago = p["最後活動"] ? daysAgo(p["最後活動"]) : null;
     const when = ago === null ? "" : ago === 0 ? "今天" : `${ago} 天前`;
     const name = p.hub ? oLink(p.hub, p.name) : esc(p.name);
     return `<div class="proj ${on ? "" : "paused"}">
-      <div class="top"><span class="nm">${name}</span><span class="st ${on ? "on" : ""}">${esc(p["狀態"] || "")}</span>
-        <span class="meta">${esc(p["類型"] || "")}・最後活動 ${esc(when)}・${p.notes} 篇筆記</span></div>
+      <div class="top"><span class="nm">${name}</span>
+        <span class="meta">${esc(p["類型"] || "")}・${p.notes} 篇筆記</span></div>
       <p class="q">${esc(p["現在在追的問題"] || "")}</p></div>`;
   }).join("") || `<div class="none">沒有進行中的專案</div>`;
 }
 
 function renderResearch(r) {
-  document.getElementById("resMore").innerHTML = `共 ${r.total} 篇・未勾已讀 ${r.unread} 篇`;
+  document.getElementById("resMore").innerHTML = `共 ${r.total} 篇`;
   const byDay = {};
   for (const n of r.latest) (byDay[n.created] ??= []).push(n);
   const note = n => `<div class="rnote"><span><span class="tag dom" style="color:${DOMAIN_BG[n.domain] || "var(--muted)"}">${esc(n.domain)}</span></span>
