@@ -492,7 +492,7 @@ async function load() {
   const order = ["美國", "中國", "台灣", "香港", "日本", "歐元區", "德國", "英國", "新加坡"];
   countries.sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99));
   document.getElementById("ctryChips").innerHTML = countries.map(c => `<span class="chip" data-c="${esc(c)}" title="點一下隱藏／顯示">${esc(c)}</span>`).join("");
-  document.getElementById("stamp").textContent = `今天 ${TODAY}　週${WD[NOW.getDay()]}`;
+  document.getElementById("stamp").textContent = `快照 ${TODAY}　週${WD[NOW.getDay()]}`;
   document.querySelector(".colbar table").innerHTML = COLGROUP +
     `<tr><td></td><td></td><td></td><td>所屬期</td><td style="text-align:right">實際</td><td style="padding-left:4px">對預期</td><td style="text-align:right">預期</td><td style="text-align:right">前值</td><td style="padding-left:14px">近兩年走勢</td></tr>`;
   document.getElementById("main").hidden = false;

@@ -508,7 +508,7 @@ function renderTicker(d) {
 function tickClock() {
   document.getElementById("clock").textContent = new Date().toLocaleTimeString("zh-TW", { hour12: false, timeZone: "Asia/Taipei" });
 }
-setInterval(tickClock, 1000); tickClock();
+document.getElementById("clock").textContent = "";
 
 // 鍵盤快捷鍵：C 月曆
 document.addEventListener("keydown", e => {
@@ -518,7 +518,7 @@ document.addEventListener("keydown", e => {
 });
 
 async function load() {
-  document.getElementById("stamp").textContent = `今天 ${TODAY}　週${WD[NOW.getDay()]}`;
+  document.getElementById("stamp").textContent = `快照 ${TODAY}　週${WD[NOW.getDay()]}`;
   loadMarket();     // 行情帶、發布帶各自載，不擋主體
   loadCalendar();
   const res = await pubData("dashboard");

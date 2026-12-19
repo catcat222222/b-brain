@@ -3,7 +3,7 @@
 "use strict";
 const pad = n => String(n).padStart(2, "0");
 const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const NOW = new Date();
+const NOW = new Date(2026, 11, 19, 12);  // 公開版快照日
 const TODAY = iso(NOW);
 const WD = "日一二三四五六";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
