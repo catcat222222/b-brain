@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B Brain</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --panel: #f4f5f7;
+    --ink: #1f2328;
+    --muted: #6a7280;
+    --faint: #9aa1ab;
+    --line: #e3e5e8;
+    --today: #fff1a8;
+    --up: #a14f05;
+    --down: #1f4fb8;
+    --link: #3b4fd8;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); }
+  body { font: 14px/1.55 "Segoe UI", "Microsoft JhengHei UI", "Microsoft JhengHei", sans-serif; }
+  .num { font-variant-numeric: tabular-nums; }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .muted { color: var(--muted); }
+
+  header { display: flex; align-items: baseline; gap: 16px; padding: 16px 32px 12px; border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 18px; font-weight: 600; margin: 0; }
+  header .stamp { color: var(--muted); font-size: 13px; }
+  header nav { margin-left: auto; font-size: 13px; display: flex; gap: 18px; }
+
+  h2 { font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: .04em; margin: 0 0 10px; display: flex; align-items: baseline; gap: 10px; }
+  h2 .more { font-weight: 400; margin-left: auto; font-size: 12.5px; letter-spacing: 0; }
+  section { margin-bottom: 34px; }
+
+  /* 行情地圖：點陣世界地圖＋各地區行情卡，卡片用引線指到交易所所在地；紅漲綠跌（--rise/--fall，跟發布帶「對預期」的橘藍分開） */
+  :root { --rise: #c62828; --fall: #1b7f3b; }
+  .rise { color: var(--rise); } .fall { color: var(--fall); }
+  .mapband { padding: 14px 32px 10px; border-bottom: 1px solid var(--line); }
+  .mapband svg.wm { display: block; width: 100%; height: auto; max-width: 1640px; }
+  .mcard { font: 13px/1.45 "Segoe UI", "Microsoft JhengHei UI", "Microsoft JhengHei", sans-serif; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px 5px; }
+  .mcard .hd { font-size: 12px; color: var(--muted); font-weight: 600; letter-spacing: .04em; margin-bottom: 2px; }
+  .mcard table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  .mcard td { padding: 1px 0; white-space: nowrap; }
+  .mcard td.l a { color: var(--ink); }
+  .mcard td.v { text-align: right; font-weight: 600; padding-left: 8px; }
+  .mcard td.c { text-align: right; font-size: 12px; width: 62px; }
+  .mcard td.k { width: 64px; padding-left: 8px; }
+  .mcard td.k svg { display: block; }
+  .mcard tr.stale td { opacity: .45; }
+  /* 發布帶：左右各一張完整表，欄位同月曆（期別／實際／對預期／預期／前值／近兩年走勢） */
+  .strip { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 48px; padding: 16px 32px 18px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  .strip table { border-collapse: collapse; font-size: 13px; width: 100%; }
+  .strip th { font-weight: 400; color: var(--faint); font-size: 11.5px; text-align: right; padding: 0 8px 4px 0; white-space: nowrap; }
+  .strip th.l { text-align: left; }
+  .strip td { padding: 3px 8px 3px 0; white-space: nowrap; }
+  .strip td.d { color: var(--muted); width: 62px; }
+  .strip td.c { width: 56px; }
+  .strip td.nm { overflow: hidden; text-overflow: ellipsis; max-width: 1px; width: 40%; }
+  .strip td.per { color: var(--muted); font-size: 12px; }
+  .strip td.r { text-align: right; }
+  .strip td.s { font-size: 12px; width: 64px; }
+  .strip td.sk { width: 100px; padding-right: 0; }
+  .strip svg { display: block; }
+  .strip tr.newday td { border-top: 1px solid #e3e5e8; padding-top: 5px; }
+  .strip .empty { color: var(--faint); font-size: 13px; }
+  .basis { font-size: 11px; color: var(--muted); border: 1px solid #d6d9de; border-radius: 3px; padding: 0 4px; margin-left: 6px; line-height: 16px; display: inline-block; }
+  .tag { display: inline-block; font-size: 11.5px; padding: 0 6px; border-radius: 3px; line-height: 18px; background: var(--panel); }
+  .up { color: var(--up); } .down { color: var(--down); } .flat { color: var(--faint); }
+  .est { color: var(--faint); font-size: 11px; margin-left: 3px; }
+
+  /* 主體：研究占大半，右欄是生活面 */
+  .main { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 0 48px; padding: 26px 32px 60px; max-width: 1500px; }
+
+  .proj { padding: 12px 0 14px; border-top: 1px solid var(--line); }
+  .proj:first-of-type { border-top: 0; padding-top: 0; }
+  .proj .top { display: flex; align-items: baseline; gap: 10px; }
+  .proj .nm { font-size: 18px; font-weight: 600; }
+  .proj .nm a { color: var(--ink); }
+  .proj .meta { font-size: 12.5px; color: var(--muted); }
+  .proj .q { margin: 4px 0 0; font-size: 14.5px; line-height: 1.7; max-width: 62em; }
+  .proj.paused .nm a, .proj.paused .q { color: var(--muted); }
+  .st { font-size: 11.5px; border: 1px solid var(--line); border-radius: 3px; padding: 0 5px; color: var(--muted); }
+  .st.on { border-color: var(--ink); color: var(--ink); }
+
+  .rday { display: grid; grid-template-columns: 70px minmax(0, 1fr); padding: 8px 0; border-top: 1px solid var(--line); }
+  .rday .dt { font-size: 13px; color: var(--muted); padding-top: 1px; }
+  .rnote { display: grid; grid-template-columns: 56px minmax(0, 14em) minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 2px 0; font-size: 13.5px; }
+  .rnote .one { color: var(--muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rnote .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  details summary { cursor: pointer; color: var(--muted); font-size: 12.5px; padding: 2px 0 2px 66px; list-style: none; }
+  details summary::-webkit-details-marker { display: none; }
+
+  /* 右欄 */
+  .side section { margin-bottom: 30px; }
+  .todo { padding: 6px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+  .todo:first-of-type { border-top: 0; }
+  .todo b { font-weight: 600; display: block; }
+  .todo span { color: var(--muted); font-size: 12.5px; }
+  .job { padding: 6px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+  .job .co { font-weight: 600; }
+  .job .sub { color: var(--muted); font-size: 12.5px; }
+  .line { font-size: 13px; color: var(--muted); margin-top: 8px; }
+  .prep a { display: block; font-size: 13px; padding: 1px 0; }
+
+  .bars { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .bars td { padding: 3px 0; }
+  .bars td.n { text-align: right; width: 44px; padding-right: 10px; }
+  .bars td.b { width: 150px; }
+  .bar { height: 6px; background: #c9ccd2; border-radius: 3px; }
+  .kv { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; border-top: 1px solid var(--line); }
+  .kv:first-of-type { border-top: 0; }
+  .none { color: var(--faint); font-size: 13px; }
+  #err { padding: 40px 32px; color: #a11; white-space: pre-wrap; }
+  @media (max-width: 760px) { .strip { grid-template-columns: 1fr; gap: 18px; } } @media (max-width: 1100px) { .main { grid-template-columns: 1fr; } }
+</style>
+<style>
+  /* ── 終端風覆寫層（2026-12-19）：上面那段是淺色版的版面，這段只蓋顏色、字體、少量動態 ── */
+  :root {
+    --bg: #0a0d10; --panel: #0f1318; --panel2: #131820;
+    --ink: #d9dee4; --muted: #7c8794; --faint: #4f5864; --line: #1c232b;
+    --amber: #f0a830; --amber-dim: #5a4113;
+    --rise: #ff5c5c; --fall: #2fd07a;
+    --up: #f0a830; --down: #6ea8ff;
+    --link: #9cc2ff;
+    --dot: #1b2530; --lead: #2a3440; --spark: #5d6b7a;
+    --mono: "Cascadia Mono", "Cascadia Code", Consolas, "Microsoft JhengHei UI", monospace;
+  }
+  html { color-scheme: dark; }
+  body { font-family: "Segoe UI", "Microsoft JhengHei UI", "Microsoft JhengHei", sans-serif; }
+  ::selection { background: var(--amber); color: #000; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; } ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #232b35; border-radius: 5px; }
+  .strip td.r, .strip td.s { font-family: var(--mono); font-size: 12px; letter-spacing: -.02em; }
+  .strip td.c { width: 50px; } .strip td.sk { width: 84px; } .strip td.sk svg { width: 84px; }
+  .mcard td.v, .mcard td.c, .bars td.n, .kv .num, .rday .dt, #clock, .tick { font-family: var(--mono); font-size: 12.5px; }
+  .strip table.num { font-family: inherit; }
+  .wm g[fill="var(--dot)"] { fill: #223040; }
+  a { color: var(--link); }
+  a:hover { color: #fff; text-decoration: none; background: #1d2633; }
+
+  /* 跑馬燈 */
+  .ticker { height: 28px; overflow: hidden; background: #000; border-bottom: 1px solid var(--line); position: relative; }
+  .ticker .run { display: flex; width: max-content; animation: tick var(--dur, 120s) linear infinite; }
+  .ticker:hover .run { animation-play-state: paused; }
+  .tick { display: inline-flex; gap: 7px; align-items: baseline; padding: 0 18px; line-height: 28px; white-space: nowrap; border-right: 1px solid #141a21; }
+  .tick .n { color: var(--muted); } .tick .v { color: var(--ink); }
+  @keyframes tick { to { transform: translateX(-50%); } }
+
+  header { background: var(--panel); border-bottom: 1px solid var(--line); padding: 10px 32px; align-items: center; }
+  header h1 { color: var(--amber); font-family: var(--mono); font-size: 15px; letter-spacing: .12em; }
+  header h1::after { content: "_"; animation: blink 1.1s steps(1) infinite; margin-left: 2px; }
+  @keyframes blink { 50% { opacity: 0; } }
+  #clock { color: var(--ink); margin-left: 6px; }
+  header nav { gap: 6px; }
+  header nav a { color: var(--muted); border: 1px solid var(--line); border-radius: 3px; padding: 2px 9px; font-size: 12.5px; }
+  header nav a:hover { color: var(--amber); border-color: var(--amber-dim); background: transparent; }
+  kbd { font-family: var(--mono); font-size: 11px; color: var(--amber); margin-right: 5px; }
+
+  h2 { color: var(--amber); font-family: var(--mono); font-size: 12px; letter-spacing: .14em; }
+  h2::before { content: ""; width: 6px; height: 6px; background: var(--amber); align-self: center; flex: none; }
+  h2 .more, h2 .more a { color: var(--muted); font-family: inherit; letter-spacing: 0; }
+
+  .mapband { background: var(--bg); border-bottom: 1px solid var(--line); }
+  .mcard { background: var(--panel); border: 1px solid var(--line); border-radius: 2px; color: var(--ink); }
+  .mcard .hd { color: var(--amber); font-family: var(--mono); letter-spacing: .12em; }
+  .mcard td.l a { color: var(--muted); }
+  .mcard td.l a:hover { color: var(--ink); }
+  .mcard td.v { color: #fff; font-weight: 500; }
+  .wm circle[fill="var(--ink)"] { fill: var(--amber); }
+
+  .strip { background: var(--panel); border-bottom: 1px solid var(--line); }
+  .strip th { color: var(--faint); font-family: var(--mono); font-size: 11px; }
+  .strip tr.newday td { border-top-color: var(--line); }
+  .strip tr:hover td { background: #141b23; }
+  .strip td b { color: #fff; font-weight: 500; }
+  .strip .tag, .tag { background: transparent !important; border: 1px solid var(--line); color: var(--muted); font-size: 11px; border-radius: 2px; }
+  .tag.dom { border-color: currentColor; opacity: .85; }
+  .basis { border-color: var(--line); color: var(--faint); }
+
+  .proj { border-top-color: var(--line); padding: 14px 0 16px; }
+  .proj .nm a { color: #fff; }
+  .proj .nm a:hover { color: var(--amber); background: transparent; }
+  .proj .q { color: #b8c0ca; }
+  .st { border-color: var(--line); font-family: var(--mono); font-size: 11px; }
+  .st.on { border-color: var(--fall); color: var(--fall); }
+  .st.on::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--fall); margin-right: 5px; vertical-align: 1px; animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .25; } }
+
+  .rday, .todo, .job, .kv { border-top-color: var(--line); }
+  .rnote:hover { background: #10161d; }
+  .bar { background: var(--amber); opacity: .7; border-radius: 0; height: 5px; }
+  .todo b, .job .co { color: #fff; font-weight: 500; }
+
+  @media (max-width: 1100px) { .cgrid { grid-template-columns: 1fr; gap: 18px; } }
+
+  /* 情報掃描 */
+  .intel .theme { color: #b8c0ca; font-size: 13.5px; line-height: 1.7; margin: 0 0 10px; padding-left: 10px; border-left: 2px solid var(--amber-dim);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
+  .intel .theme.open { -webkit-line-clamp: unset; }
+  .iitem { display: grid; grid-template-columns: 56px 118px minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 6px 0; border-top: 1px solid var(--line); }
+  .iitem .dt { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .iitem .src { font-family: var(--mono); font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .iitem .src i { font-style: normal; color: var(--faint); margin-left: 4px; }
+  .iitem .tt { min-width: 0; }
+  .iitem .tt a { color: var(--ink); }
+  .iitem.red .tt a { color: #fff; font-weight: 500; }
+  .iitem.red .tt a::before { content: ""; display: inline-block; width: 7px; height: 7px; background: var(--rise); margin-right: 8px; vertical-align: 1px; }
+  .iitem .why { color: var(--muted); font-size: 12.5px; line-height: 1.6; margin-top: 2px; }
+  .iitem.yellow { padding: 3px 0; }
+  .iitem.yellow .tt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
+  .intel .warn { color: var(--rise); font-family: var(--mono); font-size: 12px; margin-bottom: 8px; }
+
+  /* 進場：數字區淡入，避免一次全跳出來 */
+  .mapband, .strip, .main { animation: fadein .5s ease-out both; }
+  .strip { animation-delay: .08s; } .main { animation-delay: .16s; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(4px); } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="ticker" id="ticker"></div>
+<header>
+  <h1>B Brain</h1>
+  <span class="stamp" id="stamp">讀取中…</span>
+  <span id="clock"></span>
+  <nav><a href="月曆.html"><kbd>C</kbd>經濟發布月曆</a></nav>
+</header>
+<div class="mapband" id="tape"></div>
+<div class="strip" id="strip"><span class="empty">發布資料讀取中…</span></div>
+<div class="main" id="main" hidden>
+  <div>
+    <section class="intel"><h2>情報掃描 <span class="more" id="intelMore"></span></h2><div id="intel"></div></section>
+    <section><h2>研究專案 <span class="more" id="projMore"></span></h2><div id="projects"></div></section>
+    <section><h2>最新研究 <span class="more" id="resMore"></span></h2><div id="research"></div></section>
+  </div>
+  <div class="side">
+    <section><h2>收件箱</h2><div id="inbox"></div></section>
+    <section><h2>個人待辦</h2><div id="todos"></div></section>
+  </div>
+</div>
+<div id="err" hidden></div>
+
+<script src="data/calendar.js"></script>
+<script src="data/market.js"></script>
+<script src="data/dashboard.js"></script>
+<script>function pubData(k) { return Promise.resolve({ ok: true, json: () => Promise.resolve(window.PUB[k]) }); }</script>
+<script src="cal-core.js"></script>
+<script src="world-land.js"></script>
+<script>
+"use strict";
+let DV = "";   // vault 名稱
+const ob = () => "";
+const oLink = (file, text, cls = "") => `<a class="${cls}">${esc(text)}</a>`;
+const DOMAIN_BG = { "公司": "#6ea8ff", "政治": "#e58fc0", "總經": "#f0b429", "歷史": "#e8915a", "知識庫": "#4cc38a" };
+const mmdd = s => s ? `${Number(s.slice(5, 7))}/${Number(s.slice(8, 10))}` : "";
+const daysAgo = s => Math.round((new Date(TODAY) - new Date(s)) / 86400000);
+
+function renderProjects(list) {
+  const act = list.filter(p => p["狀態"] !== "完成");
+  document.getElementById("projMore").innerHTML = oLink("專案索引", "專案索引");
+  document.getElementById("projects").innerHTML = act.map(p => {
+    const on = p["狀態"] === "進行中";
+    const ago = p["最後活動"] ? daysAgo(p["最後活動"]) : null;
+    const when = ago === null ? "" : ago === 0 ? "今天" : `${ago} 天前`;
+    const name = p.hub ? oLink(p.hub, p.name) : esc(p.name);
+    return `<div class="proj ${on ? "" : "paused"}">
+      <div class="top"><span class="nm">${name}</span><span class="st ${on ? "on" : ""}">${esc(p["狀態"] || "")}</span>
+        <span class="meta">${esc(p["類型"] || "")}・最後活動 ${esc(when)}・${p.notes} 篇筆記</span></div>
+      <p class="q">${esc(p["現在在追的問題"] || "")}</p></div>`;
+  }).join("") || `<div class="none">沒有進行中的專案</div>`;
+}
+
+function renderResearch(r) {
+  document.getElementById("resMore").innerHTML = `共 ${r.total} 篇・未勾已讀 ${r.unread} 篇`;
+  const byDay = {};
+  for (const n of r.latest) (byDay[n.created] ??= []).push(n);
+  const note = n => `<div class="rnote"><span><span class="tag dom" style="color:${DOMAIN_BG[n.domain] || "var(--muted)"}">${esc(n.domain)}</span></span>
+      <span class="nm">${oLink(n.path, n.name)}</span><span class="one" title="${esc(n.one)}">${esc(n.one)}</span></div>`;
+  document.getElementById("research").innerHTML = Object.entries(byDay).slice(0, 6).map(([d, ns]) => {
+    const head = ns.slice(0, 5).map(note).join("");
+    const rest = ns.length > 5 ? `<details><summary>還有 ${ns.length - 5} 篇</summary>${ns.slice(5).map(note).join("")}</details>` : "";
+    return `<div class="rday"><div class="dt num">${mmdd(d)}</div><div>${head}${rest}</div></div>`;
+  }).join("");
+}
+
+function renderInbox(i) {
+  const max = Math.max(...i.readLater.map(f => f.count), 1);
+  let h = `<table class="bars"><tr><td colspan="3" class="muted" style="padding-bottom:6px">待閱讀 ${i.readLaterTotal} 篇</td></tr>` +
+    i.readLater.map(f => `<tr><td>${esc(f.name)}</td><td class="n num">${f.count}</td><td class="b"><div class="bar" style="width:${Math.max(3, f.count / max * 100)}%"></div></td></tr>`).join("") + `</table>`;
+  h += `<div style="margin-top:12px">
+    <div class="kv"><span>Clippings 待處理</span><span class="num">${i.clippings.count}</span></div>
+    <div class="kv"><span>${oLink(i.leads.path, "待研究線索")}</span><span class="num">${i.leads.count}</span></div>
+    <div class="kv"><span>${oLink(i.codeTodo.path, "交給 Claude Code 的待辦")}</span><span class="num">${i.codeTodo.count}</span></div></div>`;
+  document.getElementById("inbox").innerHTML = h;
+}
+
+// 情報掃描：近 7 天  附「對你」一句、 只列標題；標題開原文，日期開 Obsidian 裡那份摘要
+function renderIntel(x) {
+  const more = [];
+  if (x.lastScan) more.push(`最後掃描 ${mmdd(x.lastScan)}`);
+  if (x.weekly) more.push(oLink(x.weekly.path, "本週彙整"));
+  document.getElementById("intelMore").innerHTML = more.join("・");
+  let h = "";
+  const stale = x.lastScan ? daysAgo(x.lastScan) : 99;
+  if (x.failed) h += `<div class="warn">${mmdd(x.failed)} 掃描失敗，看 待閱讀/其他 的失敗通知</div>`;
+  else if (stale > 2) h += `<div class="warn">已經 ${stale} 天沒有新的掃描，排程可能停了</div>`;
+  if (x.theme) h += `<p class="theme" title="點一下展開" onclick="this.classList.toggle('open')">${esc(x.theme)}</p>`;
+  h += x.items.map(it => {
+    const url = /^https:\/\/[^\s"'<>]+$/.test(it.url) ? it.url : "";
+    const t = url ? `<a href="${esc(url)}" target="_blank" rel="noopener" title="${esc(it.title)}">${esc(it.title)}</a>` : esc(it.title);
+    const [src, tier] = it.source.split("｜");
+    return `<div class="iitem ${it.level}"><span class="dt">${oLink(it.path, mmdd(it.date))}</span>
+      <span class="src" title="${esc(it.source)}">${esc(src)}${tier ? `<i>${esc(tier)}</i>` : ""}</span>
+      <div class="tt">${t}${it.level === "red" && it.why ? `<div class="why">${esc(it.why)}</div>` : ""}</div></div>`;
+  }).join("") || `<div class="none">近 7 天沒有入選的條目</div>`;
+  document.getElementById("intel").innerHTML = h;
+}
+
+function renderTodos(t) {
+  document.getElementById("todos").innerHTML = t.length
+    ? t.map(x => `<div class="todo"><b>${esc(x.what)}</b><span>${esc(x.section)}</span></div>`).join("")
+    : `<div class="none">${oLink(" 行事曆/個人待辦", "個人待辦")} 目前沒有未完成的項目</div>`;
+}
+
+// ── 發布精簡帶：跟月曆同一套規則（cal-core.js），只列高、中重要性 ──
+// 近兩年走勢（同月曆）：過去場次畫到那一期為止，未來場次畫到最新一期
+function stripSpark(r) {
+  const s = SERIES[`${r.country}/${r.item}/${r.freq}`];
+  if (!s || s.length < 3) return "";
+  const end = r.past ? r.period : s[s.length - 1].p;
+  if (!end) return "";
+  const start = `${Number(end.slice(0, 4)) - 2}${end.slice(4)}`;
+  const pts = s.filter(x => x.p > start && x.p <= end);
+  if (pts.length < 3) return "";
+  const W = 100, H = 20, vs = pts.map(x => x.v);
+  const lo = Math.min(...vs), hi = Math.max(...vs), span = hi - lo || 1;
+  const X = i => (i / (pts.length - 1)) * (W - 3) + 1, Y = v => hi === lo ? H / 2 : H - 1 - ((v - lo) / span) * (H - 2);
+  const line = pts.map((x, i) => `${X(i).toFixed(1)},${Y(x.v).toFixed(1)}`).join(" ");
+  const last = pts[pts.length - 1];
+  const tip = `${pts[0].p} 至 ${end}｜最低 ${pts[vs.indexOf(lo)].s}、最高 ${pts[vs.indexOf(hi)].s}｜這期 ${last.s}`;
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><title>${esc(tip)}</title><polyline points="${line}" fill="none" stroke="var(--spark)" stroke-width="1.2"/><circle cx="${X(pts.length - 1).toFixed(1)}" cy="${Y(last.v).toFixed(1)}" r="2" fill="var(--ink)"/></svg>`;
+}
+
+function renderStrip() {
+  const from = iso(new Date(NOW.getTime() - 3 * 86400000)), to = iso(new Date(NOW.getTime() + 7 * 86400000));
+  const pick = ROWS.filter(r => r.rd >= from && r.rd <= to && r.eff !== "低");
+  const past = pick.filter(r => r.rd < TODAY).reverse(), fut = pick.filter(r => r.rd >= TODAY);
+  const LIMIT = 14;
+  const tbl = (rows, isPast) => {
+    if (!rows.length) return `<div class="empty">沒有</div>`;
+    let prev = "", h = `<table class="num"><tr><th class="l" colspan="3"></th><th class="l">期別</th>${isPast ? "<th>實際</th><th class=\"l\">對預期</th>" : ""}<th>預期</th><th>前值</th><th class="l">近兩年</th></tr>`;
+    rows.slice(0, LIMIT).forEach((r, i) => {
+      const nd = r.rd !== prev; prev = r.rd;
+      const url = noteUrl(r.country, r.item);
+      const nm = url ? `<a href="${url}">${esc(r.item)}</a>` : esc(r.item);
+      const basis = BASIS[`${r.country}/${r.item}/${r.freq}`];
+      let act = "", s = "";
+      if (isPast) {
+        act = r.missing ? (/^財報/.test(r.item) ? "—" : `<span class="flat">待補</span>`) : `<b>${esc(r.actual)}</b>`;
+        const a = toNum(r.rawA), f = toNum(r.rawF);
+        if (!r.missing && a !== null && f !== null) {
+          const dp = Math.max(decimals(r.rawA), decimals(r.rawF)), diff = a - f;
+          s = Math.abs(diff) < 1e-9 ? `<span class="flat">＝預期</span>` : diff > 0 ? `<span class="up">▲ ${Math.abs(diff).toFixed(dp)}</span>` : `<span class="down">▼ ${Math.abs(diff).toFixed(dp)}</span>`;
+        }
+      }
+      const dow = WD[new Date(r.rd + "T00:00:00").getDay()];
+      h += `<tr class="${nd && i > 0 ? "newday" : ""}"><td class="d">${nd ? `${mmdd(r.rd)} ${dow}` : ""}</td>
+        <td class="c"><span class="tag" style="background:${COUNTRY_BG[r.country] || "var(--bg)"}">${esc(r.country)}</span></td>
+        <td class="nm" title="${esc(r.item)}">${nm}${basis ? `<span class="basis">${esc(basis)}</span>` : ""}${r.est ? `<span class="est">估</span>` : ""}</td>
+        <td class="per">${esc(fmtPeriod(r.period))}</td>
+        ${isPast ? `<td class="r">${act}</td><td class="s">${s}</td>` : ""}
+        <td class="r">${esc(r.forecast || "")}</td><td class="r muted">${esc(r.previous || "")}</td><td class="sk">${stripSpark(r)}</td></tr>`;
+    });
+    const more = rows.length - LIMIT;
+    return h + "</table>" + (more > 0 ? `<div class="empty" style="margin-top:4px">還有 ${more} 筆，<a href="月曆.html">看月曆</a></div>` : "");
+  };
+  document.getElementById("strip").innerHTML =
+    `<div><h2>剛公布（近 3 天）<span class="more"><a href="月曆.html">經濟發布月曆</a></span></h2>${tbl(past, true)}</div><div><h2>接下來 7 天</h2>${tbl(fut, false)}</div>`;
+}
+
+async function loadCalendar() {
+  try {
+    const res = await pubData("calendar");
+    D = await res.json();
+    if (D.error) throw new Error(D.error);
+    VAULT = D.vault;
+    BASIS = D.basis || {};
+    buildLinks(D.notes);
+    prepare();
+    renderStrip();
+  } catch (e) {
+    document.getElementById("strip").innerHTML = `<span class="empty">發布資料讀不到：${esc(e.message)}</span>`;
+  }
+}
+
+// 行情地圖：地區 → 指標（路徑＝金融與經濟/類別/指標），at＝標在地圖上的城市（緯度, 經度），side＝卡片放左欄或右欄
+const MAP_REGIONS = [
+  { name: "美國", at: [40.7, -74.0], side: "L", items: [["S&P500", "指數/SP500"], ["Nasdaq", "指數/Nasdaq"], ["費半", "指數/費半"], ["羅素2000", "指數/羅素2000"], ["VIX", "指數/VIX"], ["美10年", "利率/美10年"], ["DXY", "匯率/DXY"]] },
+  { name: "歐洲", at: [50.1, 8.7], side: "L", items: [["STOXX600", "指數/STOXX600"], ["DAX", "指數/DAX"], ["布蘭特", "商品/布蘭特"]] },
+  { name: "全球", at: null, side: "L", items: [["黃金", "商品/黃金"], ["WTI", "商品/WTI"], ["比特幣", "加密/比特幣"]] },
+  { name: "日本", at: [35.7, 139.7], side: "R", items: [["日經225", "指數/日經225"], ["USD/JPY", "匯率/USDJPY"]] },
+  { name: "中國", at: [31.2, 121.5], side: "R", items: [["上證綜指", "指數/上證綜指"], ["滬深300", "指數/滬深300"], ["USD/CNY", "匯率/USDCNY"]] },
+  { name: "香港", at: [22.3, 114.2], side: "R", items: [["恆生", "指數/恆生"], ["恆生科技", "指數/恆生科技"]] },
+  { name: "台灣", at: [25.0, 121.5], side: "R", items: [["台股加權", "指數/台股加權"], ["USD/TWD", "匯率/USDTWD"]] },
+];
+
+async function loadMarket() {
+  const el = document.getElementById("tape");
+  try {
+    const d = await (await pubData("market")).json();
+    if (d.error) throw new Error(d.error);
+    el.innerHTML = worldMap(d);
+    renderTicker(d);
+  } catch (e) {
+    el.innerHTML = `<span class="empty">市場資料讀不到：${esc(e.message)}</span>`;
+  }
+}
+
+function worldMap(d) {
+  const byPath = {};
+  for (const it of d.items) byPath[`${it.cat}/${it.name}`] = it;
+  const ago = s => Math.round((new Date(d.latest) - new Date(s)) / 864e5);
+
+  // 版面（SVG 座標）：中間地圖 lon -180..180 × lat 80..-60，左右兩欄放卡片
+  const W = 1640, CARD = 300, MX0 = CARD + 40, MX1 = W - CARD - 40, K = (MX1 - MX0) / 360, MY0 = 14;
+  const X = lon => MX0 + (lon + 180) * K, Y = lat => MY0 + (80 - lat) * K;
+
+  // 點陣陸地：5 度一格；區間跟格子重疊夠多才算陸地
+  let dots = "";
+  for (const [lat, ranges] of Object.entries(WORLD_LAND)) {
+    for (let c = -177.5; c < 180; c += 5) {
+      const on = ranges.some(([lo, hi]) => {
+        const ov = Math.min(hi, c + 2.5) - Math.max(lo, c - 2.5);
+        return ov >= 2.5 || (hi - lo < 5 && ov >= (hi - lo) / 2);
+      });
+      if (on) dots += `<circle cx="${X(c).toFixed(1)}" cy="${Y(+lat).toFixed(1)}" r="${(K * 1.45).toFixed(2)}"/>`;
+    }
+  }
+
+  const spark = (series, up) => {
+    const v = (series || []).filter(x => x != null);
+    if (v.length < 2) return "";
+    const lo = Math.min(...v), hi = Math.max(...v), sp = hi - lo || 1;
+    const pts = v.map((x, i) => `${(i / (v.length - 1) * 62 + 1).toFixed(1)},${(17 - (x - lo) / sp * 15).toFixed(1)}`).join(" ");
+    return `<svg width="64" height="18"><polyline points="${pts}" fill="none" stroke="${up ? "var(--rise)" : "var(--fall)"}" stroke-width="1.1"/></svg>`;
+  };
+  const row = (lab, path) => {
+    const it = byPath[path];
+    if (!it || !it.date) return `<tr class="stale"><td class="l">${esc(lab)}</td><td class="v">—</td><td class="c"></td><td class="k"></td></tr>`;
+    const a = Math.abs(it.close);
+    const v = it.kind === "rate" ? it.close.toFixed(2) + "%" :
+      it.close.toLocaleString("en-US", { maximumFractionDigits: a >= 10000 ? 0 : a >= 10 ? 2 : 4, minimumFractionDigits: a >= 10000 ? 0 : a >= 10 ? 2 : 4 });
+    const n = it.kind === "price" ? it.chgp : it.bps;
+    const gap = it.prev_date && ago(it.prev_date) - ago(it.date) > 7;
+    const c = n == null || gap ? `<span class="flat">—</span>` :
+      `<span class="${n > 0 ? "rise" : n < 0 ? "fall" : "flat"}">${n > 0 ? "+" : n < 0 ? "−" : ""}${it.kind === "price" ? Math.abs(n).toFixed(2) + "%" : Math.abs(n).toFixed(0) + " bp"}</span>`;
+    const s = it.series || [];
+    const yr = s.length > 1 ? (s[s.length - 1] - s[0]) / Math.abs(s[0]) * 100 : null;
+    const tip = `${it.name}　${it.date}　近一年 ${yr == null ? "—" : (yr >= 0 ? "+" : "") + yr.toFixed(1) + "%"}`;
+    return `<tr class="${ago(it.date) > 4 ? "stale" : ""}" title="${esc(tip)}"><td class="l">${esc(lab)}</td><td class="v">${v}</td><td class="c">${c}</td><td class="k">${spark(s, s.length > 1 && s[s.length - 1] >= s[0])}</td></tr>`;
+  };
+
+  // 卡片：每欄由上往下疊，高度依列數估
+  const ROWH = 23, HEAD = 34, GAP = 12;
+  const colH = side => MAP_REGIONS.filter(r => r.side === side).reduce((t, r) => t + HEAD + r.items.length * ROWH + GAP, -GAP);
+  const H = Math.ceil(Math.max(Y(-60) + 10, colH("L"), colH("R")) + 18);
+  let out = "", lines = "", marks = "";
+  for (const side of ["L", "R"]) {
+    const list = MAP_REGIONS.filter(r => r.side === side);
+    let y = Math.max(0, (H - 18 - colH(side)) / 2);
+    for (const r of list) {
+      const h = HEAD + r.items.length * ROWH;
+      const x = side === "L" ? 0 : W - CARD;
+      out += `<foreignObject x="${x}" y="${y.toFixed(1)}" width="${CARD}" height="${h}"><div xmlns="http://www.w3.org/1999/xhtml" class="mcard"><div class="hd">${esc(r.name)}</div><table>${r.items.map(([l, p]) => row(l, p)).join("")}</table></div></foreignObject>`;
+      if (r.at) {
+        const px = X(r.at[1]), py = Y(r.at[0]);
+        const ex = side === "L" ? CARD : W - CARD, ey = y + 14;
+        const bend = side === "L" ? ex + 18 : ex - 18;
+        lines += `<path d="M${ex},${ey.toFixed(1)} H${bend} L${px.toFixed(1)},${py.toFixed(1)}" fill="none" stroke="var(--lead)" stroke-width="1"/>`;
+        marks += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="7" fill="var(--ink)" opacity=".12"/><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3.2" fill="var(--ink)"/>`;
+      }
+      y += h + GAP;
+    }
+  }
+  return `<svg class="wm" viewBox="0 0 ${W} ${H}" role="img" aria-label="世界市場行情"><g fill="var(--dot)">${dots}</g>${lines}${marks}${out}
+    <text x="${MX1}" y="${H - 4}" text-anchor="end" font-size="11" fill="var(--faint)">資料截至 ${d.latest}</text></svg>`;
+}
+
+// 跑馬燈：市場快照裡全部指標輪一圈，滑鼠移上去暫停
+function renderTicker(d) {
+  const items = d.items.filter(it => it.date && it.close != null);
+  const one = items.map(it => {
+    const a = Math.abs(it.close);
+    const v = it.kind === "rate" ? it.close.toFixed(2) + "%" :
+      it.close.toLocaleString("en-US", { maximumFractionDigits: a >= 10000 ? 0 : a >= 10 ? 2 : 4, minimumFractionDigits: a >= 10000 ? 0 : a >= 10 ? 2 : 4 });
+    const n = it.kind === "price" ? it.chgp : it.bps;
+    const c = n == null ? `<span class="flat">—</span>` :
+      `<span class="${n > 0 ? "rise" : n < 0 ? "fall" : "flat"}">${n > 0 ? "▲" : n < 0 ? "▼" : ""}${it.kind === "price" ? Math.abs(n).toFixed(2) + "%" : Math.abs(n).toFixed(0) + "bp"}</span>`;
+    return `<span class="tick"><span class="n">${esc(it.name)}</span><span class="v">${v}</span>${c}</span>`;
+  }).join("");
+  const el = document.getElementById("ticker");
+  el.innerHTML = `<div class="run" style="--dur:${Math.max(60, items.length * 3)}s">${one}${one}</div>`;
+}
+
+// 時鐘（台北時間）
+function tickClock() {
+  document.getElementById("clock").textContent = new Date().toLocaleTimeString("zh-TW", { hour12: false, timeZone: "Asia/Taipei" });
+}
+setInterval(tickClock, 1000); tickClock();
+
+// 鍵盤快捷鍵：C 月曆
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  const go = { c: "月曆.html" }[e.key.toLowerCase()];
+  if (go) location.href = go;
+});
+
+async function load() {
+  document.getElementById("stamp").textContent = `今天 ${TODAY}　週${WD[NOW.getDay()]}`;
+  loadMarket();     // 行情帶、發布帶各自載，不擋主體
+  loadCalendar();
+  const res = await pubData("dashboard");
+  const d = await res.json();
+  if (d.error) throw new Error(d.error);
+  DV = d.vault;
+  renderProjects(d.projects);
+  renderResearch(d.research);
+  renderInbox(d.inbox);
+  renderTodos(d.todos);
+  if (d.intel) renderIntel(d.intel);
+  document.getElementById("main").hidden = false;
+}
+
+load().catch(err => {
+  const el = document.getElementById("err");
+  el.hidden = false;
+  el.textContent = "讀不到資料：" + err.message + "";
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>經濟發布月曆</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --panel: #f4f5f7;
+    --ink: #1f2328;
+    --muted: #6a7280;
+    --faint: #9aa1ab;
+    --line: #e3e5e8;
+    --today: #fff1a8;
+    --up: #a14f05;      /* 實際 > 預期 */
+    --down: #1f4fb8;    /* 實際 < 預期 */
+    --link: #3b4fd8;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); }
+  body {
+    font: 14px/1.5 "Segoe UI", "Microsoft JhengHei UI", "Microsoft JhengHei", sans-serif;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  header {
+    display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap;
+    padding: 14px 24px 10px; border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--bg); z-index: 5;
+  }
+  header h1 { font-size: 17px; font-weight: 600; margin: 0; }
+  header .stamp { color: var(--muted); font-size: 12.5px; }
+  .ctrl { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-left: auto; }
+  button, .chip {
+    font: inherit; font-size: 12.5px; padding: 3px 10px; border: 1px solid var(--line);
+    background: var(--bg); color: var(--ink); border-radius: 4px; cursor: pointer;
+  }
+  button:disabled { color: var(--faint); cursor: default; }
+  button.on, .chip.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .chip.off { color: var(--faint); text-decoration: line-through; }
+  .sep { width: 1px; height: 18px; background: var(--line); margin: 0 4px; }
+
+  main { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 0; }
+  @media (max-width: 1320px) { main { grid-template-columns: 250px minmax(0, 1fr); } aside { padding: 14px 12px 40px; } section#agenda { padding: 0 16px 80px !important; } }
+  aside {
+    border-right: 1px solid var(--line); padding: 14px 18px 40px;
+    position: sticky; top: var(--hh, 52px); align-self: start; max-height: calc(100vh - var(--hh, 52px)); overflow-y: auto;
+  }
+
+  /* 小月曆 */
+  .mcal { margin-bottom: 18px; }
+  .mcal h3 { font-size: 13px; font-weight: 600; margin: 0 0 6px; }
+  .mcal table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .mcal th { font-size: 11.5px; color: var(--faint); font-weight: 400; padding-bottom: 2px; }
+  .mcal td { height: 34px; vertical-align: top; text-align: center; padding: 1px; font-size: 12px; border-radius: 4px; }
+  .mcal td.has { cursor: pointer; }
+  .mcal td.has:hover { background: var(--panel); }
+  .mcal td.today { background: var(--today); font-weight: 600; }
+  .mcal td.past { color: var(--faint); }
+  .mcal td.sel { outline: 2px solid var(--ink); outline-offset: -2px; }
+  .dots { display: flex; justify-content: center; gap: 2px; margin-top: 1px; height: 6px; }
+  .dot { width: 5px; height: 5px; border-radius: 50%; }
+  .mcal .dn { display: inline-block; line-height: 1.25; }
+  .mcal td.hol .dn { border-bottom: 2px solid #c9ccd2; }
+  .mcal .dots { margin-top: 3px; }
+  .d-高 { background: var(--ink); }
+  .d-中 { background: #9aa1ab; }
+  .d-低 { background: #d6d9de; }
+  .d-ev { background: #c2410c; }
+  .holtbl h3 { font-size: 13px; font-weight: 600; margin: 0 0 4px; }
+  .holtbl { margin-bottom: 16px; font-size: 12.5px; }
+  .holtbl table { border-collapse: collapse; width: 100%; }
+  .holtbl td { padding: 2px 0; vertical-align: top; }
+  .holtbl td.num { width: 46px; color: var(--muted); }
+  .holtbl .hn { display: block; color: var(--muted); font-size: 11.5px; }
+  .legend { font-size: 11.5px; color: var(--muted); line-height: 1.9; border-top: 1px solid var(--line); padding-top: 10px; }
+  .legend .dot { display: inline-block; margin: 0 4px 1px 0; vertical-align: middle; }
+
+  /* 議程：欄寬固定，數字靠左集中，右邊接走勢小圖 */
+  section#agenda { padding: 0 28px 80px; min-width: 0; }
+  .colbar {
+    position: sticky; top: var(--hh, 52px); z-index: 4; background: var(--bg);
+    display: grid; grid-template-columns: 74px 820px; border-bottom: 1px solid var(--line);
+    font-size: 11.5px; color: var(--muted);
+  }
+  .colbar td { padding: 7px 8px 5px; white-space: nowrap; }
+  .colbar .cur { font-weight: 600; color: var(--ink); font-size: 12.5px; padding: 6px 6px 0; }
+  .colbar, .day { width: 894px; }
+  .mo { font-size: 12px; color: var(--muted); font-weight: 600; margin: 22px 0 4px; letter-spacing: .04em; }
+  .mo.first { margin-top: 10px; }
+  .edge { color: var(--faint); font-size: 12px; padding: 14px 0 4px 6px; }
+  .day { display: grid; grid-template-columns: 74px 820px; border-top: 1px solid var(--line); padding: 8px 0; scroll-margin-top: calc(var(--hh, 52px) + 40px); }
+  .day.is-today { background: linear-gradient(var(--today), var(--today)) left / 74px 100% no-repeat; }
+  .day.flash { animation: flash 1.2s ease-out; }
+  @keyframes flash { from { background-color: #e8ecff; } to { background-color: transparent; } }
+  .dlabel { font-size: 13px; padding: 2px 8px 0 6px; }
+  .dlabel b { display: block; font-size: 15px; font-weight: 600; }
+  .dlabel span { color: var(--muted); font-size: 12px; }
+  .day.past .dlabel b { color: var(--muted); }
+  .todayline { scroll-margin-top: calc(var(--hh, 52px) + 40px); display: flex; align-items: center; gap: 10px; margin: 16px 0 4px; font-size: 12.5px; font-weight: 600; width: 894px; }
+  .todayline::after { content: ""; flex: 1; border-top: 2px solid var(--ink); }
+
+  table.rows { width: 820px; table-layout: fixed; border-collapse: collapse; }
+  table.rows td { padding: 3px 8px; vertical-align: middle; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  table.rows td.imp { padding-right: 0; }
+  table.rows td.per { color: var(--muted); font-size: 12.5px; }
+  table.rows td.r { text-align: right; }
+  table.rows td.sp { padding-left: 4px; }
+  table.rows td.spark { padding: 0 0 0 14px; }
+  table.rows tr.dim td { color: var(--muted); }
+  .tag { display: inline-block; font-size: 12px; padding: 0 6px; border-radius: 3px; line-height: 19px; }
+  .basis { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; margin-left: 6px; line-height: 16px; display: inline-block; font-style: normal; }
+  .est { font-style: italic; }
+  .sub { color: var(--muted); font-size: 12px; margin-left: 4px; }
+  .est-mark { color: var(--faint); font-size: 11.5px; margin-left: 4px; font-style: normal; }
+  td.act b { font-weight: 600; color: var(--ink); }
+  tr.dim td.act b { color: #3d434b; }
+  .surp { font-size: 12.5px; }
+  .surp.up { color: var(--up); }
+  .surp.down { color: var(--down); }
+  .surp.flat { color: var(--faint); }
+  svg.sl { display: block; overflow: visible; }
+  .ev td.name b { font-weight: 600; }
+  .ev .src { font-size: 12px; margin-left: 6px; }
+  .note { color: var(--muted); font-size: 12px; margin: 30px 0 0; line-height: 1.8; }
+  #err { padding: 40px 28px; color: #a11; white-space: pre-wrap; }
+</style>
+<style>
+  /* ── 終端風覆寫層（2026-12-19，同總儀表板）：上面那段是淺色版的版面，這段只蓋顏色、字體 ── */
+  :root {
+    --bg: #0a0d10; --panel: #0f1318; --ink: #d9dee4; --muted: #7c8794; --faint: #4f5864; --line: #1c232b;
+    --amber: #f0a830; --amber-dim: #5a4113;
+    --today: #2a2110;
+    --up: #f0a830; --down: #6ea8ff;
+    --link: #9cc2ff;
+    --zero: #2a3440; --spark: #5d6b7a;
+    --mono: "Cascadia Mono", "Cascadia Code", Consolas, "Microsoft JhengHei UI", monospace;
+  }
+  html { color-scheme: dark; }
+  ::selection { background: var(--amber); color: #000; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; } ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #232b35; border-radius: 5px; }
+  a:hover { color: #fff; text-decoration: none; }
+
+  header { background: var(--panel); border-bottom-color: var(--line); align-items: center; }
+  header h1 { font-family: var(--mono); font-size: 14px; letter-spacing: .08em; color: var(--amber); font-weight: 500; }
+  header h1 a { color: var(--muted) !important; }
+  header h1 a:hover { color: var(--amber) !important; }
+  header .stamp { font-family: var(--mono); }
+  kbd { font-family: var(--mono); font-size: 11px; color: var(--amber); margin-right: 4px; }
+  button, .chip { background: transparent; border-color: var(--line); color: var(--muted); border-radius: 2px; }
+  button:hover:not(:disabled), .chip:hover { color: var(--amber); border-color: var(--amber-dim); }
+  button.on, .chip.on { background: var(--amber); color: #000; border-color: var(--amber); }
+  .chip.off { color: var(--faint); }
+  .sep { background: var(--line); }
+
+  aside { border-right-color: var(--line); }
+  .mcal h3, .holtbl h3 { color: var(--amber); font-family: var(--mono); font-size: 12px; letter-spacing: .1em; font-weight: 500; }
+  .mcal td { font-family: var(--mono); font-size: 11.5px; border-radius: 2px; }
+  .mcal td.has:hover { background: #141b23; }
+  .mcal td.today { background: var(--today); color: var(--amber); }
+  .mcal td.sel { outline-color: var(--amber); }
+  .mcal td.hol .dn { border-bottom-color: #3a4552; }
+  .d-高 { background: var(--amber); }
+  .d-中 { background: #6b7684; }
+  .d-低 { background: #2c3540; }
+  .d-ev { background: #ff5c5c; }
+  .legend { border-top-color: var(--line); color: var(--muted); }
+
+  .colbar { background: var(--bg); border-bottom-color: var(--line); color: var(--faint); font-family: var(--mono); font-size: 11px; }
+  .colbar .cur { color: var(--amber); font-family: var(--mono); }
+  .mo { color: var(--amber); font-family: var(--mono); letter-spacing: .12em; }
+  .day { border-top-color: var(--line); }
+  .day:hover { background: #0e1319; }
+  .day.is-today { background: linear-gradient(var(--today), var(--today)) left / 74px 100% no-repeat; }
+  @keyframes flash { from { background-color: #2a2110; } to { background-color: transparent; } }
+  .dlabel b { font-family: var(--mono); font-weight: 500; color: #fff; }
+  .day.is-today .dlabel b { color: var(--amber); }
+  .todayline { color: var(--amber); font-family: var(--mono); }
+  .todayline::after { border-top-color: var(--amber); }
+
+  table.rows td.r, table.rows td.sp, td.act { font-family: var(--mono); font-size: 12.5px; }
+  table.rows tr:hover td { background: #141b23; }
+  td.act b { color: #fff; font-weight: 500; }
+  tr.dim td.act b { color: #a9b1bb; }
+  .tag { background: transparent !important; border: 1px solid var(--line); color: var(--muted); font-size: 11px; border-radius: 2px; line-height: 18px; }
+  .basis { border-color: var(--line); color: var(--faint); }
+  .ev td.name b { color: #fff; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1><a href="儀表板.html" style="color:var(--muted);font-weight:400" title="回總儀表板（鍵盤 D）"><kbd>D</kbd>B Brain</a> / 經濟發布月曆</h1>
+  <span class="stamp" id="stamp">讀取中…</span>
+  <div class="ctrl">
+    <button id="prev" title="跳到上一個月">◀</button>
+    <button id="home" title="跳回今天（鍵盤 T）"><kbd>T</kbd>回今天</button>
+    <button id="next" title="跳到下一個月">▶</button>
+    <span class="sep"></span>
+    <button id="hiOnly" title="只留高重要性">只看高</button>
+    <span class="sep"></span>
+    <span id="ctryChips" style="display:flex;gap:4px;flex-wrap:wrap"></span>
+  </div>
+</header>
+<main id="main" hidden>
+  <aside>
+    <div id="cals"></div>
+    <div id="hols"></div>
+    <div class="legend">
+      <span class="dot d-高"></span>高 <span class="dot d-中"></span>中 <span class="dot d-低"></span>低 <span class="dot d-ev"></span>非常規事件<br>
+      日期加底線＝重要市場休市，滑鼠移上去看是哪國。點日期跳到該日。斜體＋「估」＝依慣例推算的日期。<br>
+      走勢＝該指標近兩年實際值，右端黑點是這一期。<br>
+      實際值旁 <span style="color:var(--up)">▲</span>／<span style="color:var(--down)">▼</span>＝比預期高／低，只標方向，不代表好壞。
+    </div>
+  </aside>
+  <section id="agenda">
+    <div class="colbar"><div class="cur" id="curMonth"></div><table class="rows"></table></div>
+    <div id="topEdge"></div>
+    <div id="months"></div>
+    <div id="bottomEdge"></div>
+  </section>
+</main>
+<div id="err" hidden></div>
+
+<script src="data/calendar.js"></script>
+<script>function pubData(k) { return Promise.resolve({ ok: true, json: () => Promise.resolve(window.PUB[k]) }); }</script>
+<script src="cal-core.js"></script>
+<script>
+"use strict";
+const visible = r => !state.hidden.has(r.country) && (!state.hiOnly || r.eff === "高");
+
+// ── 小月曆：跟著目前捲到的月份走（前一個月、本月、下一個月）──
+function renderCals() {
+  const s = state.cur - 1;
+  const byDay = {};
+  for (const r of ROWS) if (visible(r)) (byDay[r.rd] ??= []).push(r.eff);
+  let h = "";
+  for (let i = 0; i < 3; i++) {
+    const [y, m] = ym(s + i);
+    const startDow = new Date(y, m, 1).getDay(), dim = new Date(y, m + 1, 0).getDate();
+    h += `<div class="mcal"><h3>${y} 年 ${m + 1} 月</h3><table><tr>${[...WD].map(w => `<th>${w}</th>`).join("")}</tr><tr>`;
+    let col = 0;
+    for (let k = 0; k < startDow; k++, col++) h += "<td></td>";
+    for (let d = 1; d <= dim; d++) {
+      const ds = `${y}-${pad(m + 1)}-${pad(d)}`;
+      const effs = byDay[ds] || [];
+      const hasEv = (OTHER[ds] || []).some(o => o.kind === "ev" || o.kind === "fx");
+      const top = ["高", "中", "低"].flatMap(e => effs.filter(x => x === e)).slice(0, hasEv ? 3 : 4);
+      const dots = (hasEv ? `<i class="dot d-ev"></i>` : "") + top.map(e => `<i class="dot d-${e}"></i>`).join("");
+      const inRange = s + i >= state.minIdx && s + i <= state.maxIdx;
+      const has = (effs.length || hasEv) && inRange;
+      const hols = (OTHER[ds] || []).filter(o => o.kind === "hol" && HOL_IMPORTANT.has(o.country));
+      const tip = [effs.length && `${effs.length} 筆數據`, hasEv && "有事件", hols.length && `休市：${hols.map(o => o.country).join("、")}`].filter(Boolean).join("｜");
+      const cls = [has && "has", hols.length && "hol", ds === TODAY && "today", ds < TODAY && "past", ds === state.sel && "sel"].filter(Boolean).join(" ");
+      h += `<td class="${cls}" ${has ? `data-d="${ds}"` : ""} ${tip ? `title="${esc(tip)}"` : ""}><span class="dn">${d}</span><div class="dots">${dots}</div></td>`;
+      if (++col === 7 && d < dim) { h += "</tr><tr>"; col = 0; }
+    }
+    while (col > 0 && col < 7) { h += "<td></td>"; col++; }
+    h += "</tr></table></div>";
+  }
+  document.getElementById("cals").innerHTML = h;
+}
+
+function surprise(r) {
+  const a = toNum(r.rawA), f = toNum(r.rawF);
+  if (a === null || f === null) return "";
+  const dp = Math.max(decimals(r.rawA), decimals(r.rawF));
+  const diff = a - f;
+  if (Math.abs(diff) < 1e-9) return `<span class="surp flat num">＝預期</span>`;
+  const txt = Math.abs(diff).toFixed(dp);
+  return diff > 0 ? `<span class="surp up num">▲ ${txt}</span>` : `<span class="surp down num">▼ ${txt}</span>`;
+}
+
+// ── 近兩年走勢：過去場次畫到該期為止，未來場次畫到最新一期 ──
+function spark(r) {
+  const s = SERIES[`${r.country}/${r.item}/${r.freq}`];
+  if (!s || s.length < 3) return "";
+  const end = r.past ? r.period : s[s.length - 1].p;
+  if (!end) return "";
+  const start = `${Number(end.slice(0, 4)) - 2}${end.slice(4)}`;
+  const pts = s.filter(x => x.p > start && x.p <= end);
+  if (pts.length < 3) return "";
+  const W = 116, H = 22, vs = pts.map(x => x.v);
+  const lo = Math.min(...vs), hi = Math.max(...vs), span = hi - lo || 1;
+  const X = i => (i / (pts.length - 1)) * W, Y = v => hi === lo ? H / 2 : H - ((v - lo) / span) * H;
+  const line = pts.map((x, i) => `${X(i).toFixed(1)},${Y(x.v).toFixed(1)}`).join(" ");
+  const zero = lo < 0 && hi > 0 ? `<line x1="0" x2="${W}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" stroke="var(--zero)" stroke-dasharray="2 2"/>` : "";
+  const lastPt = pts[pts.length - 1];
+  const tip = `${pts[0].p} 至 ${end}｜最低 ${pts[vs.indexOf(lo)].s}、最高 ${pts[vs.indexOf(hi)].s}｜這期 ${lastPt.s}`;
+  return `<svg class="sl" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><title>${esc(tip)}</title>${zero}
+    <polyline points="${line}" fill="none" stroke="var(--spark)" stroke-width="1.3" stroke-linejoin="round"/>
+    <circle cx="${X(pts.length - 1).toFixed(1)}" cy="${Y(lastPt.v).toFixed(1)}" r="2.3" fill="var(--ink)"/></svg>`;
+}
+
+function rowHtml(r) {
+  const url = noteUrl(r.country, r.item);
+  const name = url ? `<a href="${url}" title="在 Obsidian 開啟判讀筆記">${esc(r.item)}</a>` : esc(r.item);
+  const basis = BASIS[`${r.country}/${r.item}/${r.freq}`];
+  const bTag = basis ? `<span class="basis">${esc(basis)}</span>` : "";
+  const est = r.est ? `<span class="est-mark">估</span>` : "";
+  // 短備註（盤後、三讀）直接顯示；長的是排程內部註記，收進滑鼠提示
+  const note = r.note && r.note.length <= 6 ? `<span class="sub">${esc(r.note)}</span>` : "";
+  const tip = r.note && r.note.length > 6 ? ` title="${esc(r.note)}"` : "";
+  const act = r.past
+    ? (r.missing ? (/^財報/.test(r.item) ? "—" : `<span style="color:var(--faint)">待補</span>`) : `<b>${esc(r.actual)}</b>`)
+    : "";
+  const sp = r.past && !r.missing ? surprise(r) : "";
+  return `<tr class="${r.past ? "dim" : ""}">
+    <td class="imp"><i class="dot d-${r.eff}" title="重要性：${r.eff}"></i></td>
+    <td><span class="tag" style="background:${COUNTRY_BG[r.country] || "var(--panel)"}">${esc(r.country)}</span></td>
+    <td class="name${r.est ? " est" : ""}"${tip}>${name}${bTag}${note}${est}</td>
+    <td class="per num">${esc(fmtPeriod(r.period))}</td>
+    <td class="act r num">${act}</td>
+    <td class="sp num">${sp}</td>
+    <td class="r num">${esc(r.forecast)}</td>
+    <td class="r num">${esc(r.previous)}</td>
+    <td class="spark">${spark(r)}</td>
+  </tr>`;
+}
+
+function otherHtml(list) {
+  let h = "";
+  const tag = c => `<span class="tag" style="background:${COUNTRY_BG[c] || "var(--panel)"}">${esc(c || "—")}</span>`;
+  for (const o of list.filter(o => o.kind === "ev")) {
+    const su = safeUrl(o.source);
+    h += `<tr class="ev"><td class="imp"><i class="dot d-ev"></i></td><td>${tag(o.country)}</td>
+      <td class="name" colspan="7" title="${esc(o.note)}"><b>${esc(o.event)}</b>${o.time_et ? ` <span class="sub">美東 ${esc(o.time_et)}</span>` : ""}${su ? `<a class="src" href="${su}" target="_blank" rel="noopener">來源</a>` : ""}</td></tr>`;
+  }
+  for (const o of list.filter(o => o.kind === "fx"))
+    h += `<tr class="ev"><td class="imp"><i class="dot d-ev"></i></td><td>${tag(o.country)}</td><td class="name" colspan="7" title="${esc(o.note)}"><b>${esc(o.event)}</b></td></tr>`;
+  return h;
+}
+
+// ── 一個月一段；捲到上下緣時再載入前後月份 ──
+function monthHtml(idx) {
+  const mk = monthKey(idx);
+  const rows = ROWS.filter(r => r.rd.startsWith(mk) && visible(r));
+  const days = new Set(rows.map(r => r.rd));
+  const evOf = d => (OTHER[d] || []).filter(o => o.kind !== "hol" && !state.hidden.has(o.country));
+  for (const d of Object.keys(OTHER)) if (d.startsWith(mk) && evOf(d).length) days.add(d);
+  const byDay = {};
+  for (const r of rows) (byDay[r.rd] ??= []).push(r);
+  const [y, m] = ym(idx);
+  let h = `<section class="month" data-m="${idx}" id="m-${mk}"><div class="mo">${y} 年 ${m + 1} 月</div>`;
+  let todayDone = !TODAY.startsWith(mk);
+  for (const d of [...days].sort()) {
+    if (!todayDone && d >= TODAY) { h += todayLine(); todayDone = true; }
+    const dow = WD[new Date(d + "T00:00:00").getDay()];
+    const cls = ["day", d < TODAY && "past", d === TODAY && "is-today"].filter(Boolean).join(" ");
+    h += `<div class="${cls}" id="d-${d}"><div class="dlabel"><b class="num">${d.slice(5)}</b><span>週${dow}</span></div>
+      <table class="rows">${COLGROUP}${(byDay[d] || []).map(rowHtml).join("")}${otherHtml(evOf(d))}</table></div>`;
+  }
+  if (!todayDone) h += todayLine();
+  if (!days.size) h += `<div class="edge">這個月沒有排程</div>`;
+  return h + "</section>";
+}
+const todayLine = () => `<div class="todayline" id="todayline">今天 ${TODAY.slice(5)} 週${WD[NOW.getDay()]}</div>`;
+
+function edgeNotes() {
+  document.getElementById("topEdge").innerHTML = state.lo <= state.minIdx
+    ? `<div class="edge">再往前的發布值請看各指標筆記（月曆只往回翻到上個月再前 3 個月）</div>` : "";
+  document.getElementById("bottomEdge").innerHTML = state.hi >= state.maxIdx
+    ? `<p class="note">排程最遠排到 ${state.lastRd}。斜體＋「估」是依慣例推算的日期，官方行事曆每季校正。<br>
+       資料：經濟數據各指標 CSV、_發布排程.csv、事件與假期 CSV，伺服器讀取時間 ${esc(D.generated.replace("T", " "))}。</p>` : "";
+}
+
+function renderAgenda(anchorIdx) {
+  let h = "";
+  for (let i = state.lo; i <= state.hi; i++) h += monthHtml(i);
+  document.getElementById("months").innerHTML = h;
+  document.querySelector("#months .mo")?.classList.add("first");
+  edgeNotes();
+  if (anchorIdx !== undefined) scrollToMonth(anchorIdx, false);
+}
+
+function loadPrev() {
+  if (state.lo <= state.minIdx) return false;
+  const before = document.documentElement.scrollHeight;
+  state.lo--;
+  document.getElementById("months").insertAdjacentHTML("afterbegin", monthHtml(state.lo));
+  document.querySelectorAll("#months .mo").forEach((el, i) => el.classList.toggle("first", i === 0));
+  window.scrollBy(0, document.documentElement.scrollHeight - before);   // 內容往上長，畫面不跳
+  edgeNotes();
+  return true;
+}
+function loadNext() {
+  if (state.hi >= state.maxIdx) return false;
+  state.hi++;
+  document.getElementById("months").insertAdjacentHTML("beforeend", monthHtml(state.hi));
+  edgeNotes();
+  return true;
+}
+function ensureLoaded(idx) {
+  while (idx < state.lo && loadPrev());
+  while (idx > state.hi && loadNext());
+}
+function fillEdges() {
+  if (state.busy) return;
+  state.busy = true;
+  const vh = window.innerHeight;
+  for (let n = 0; n < 6; n++) {
+    const top = document.getElementById("topEdge").getBoundingClientRect().bottom;
+    const bot = document.getElementById("bottomEdge").getBoundingClientRect().top;
+    let did = false;
+    if (top > -600 && loadPrev()) did = true;
+    if (bot < vh + 600 && loadNext()) did = true;
+    if (!did) break;
+  }
+  state.busy = false;
+}
+
+// 距離遠就直接跳，近才平滑捲（長距離平滑捲會被途中載入月份打斷）
+function goTo(top, smooth) {
+  const far = Math.abs(top - window.scrollY) > window.innerHeight * 2;
+  window.scrollTo({ top, behavior: smooth && !far ? "smooth" : "auto" });
+}
+function headerH() { return document.querySelector("header").offsetHeight + document.querySelector(".colbar").offsetHeight; }
+function scrollToMonth(idx, smooth = true) {
+  ensureLoaded(idx);
+  const el = document.getElementById("m-" + monthKey(idx));
+  if (!el) return;
+  goTo(el.getBoundingClientRect().top + window.scrollY - headerH() + 4, smooth);
+}
+function scrollToToday(smooth) {
+  ensureLoaded(monthIdx(TODAY));
+  const el = document.getElementById("todayline");
+  if (el) goTo(el.getBoundingClientRect().top + window.scrollY - headerH() - 8, smooth);
+}
+
+function trackCurrent() {
+  const line = headerH() + 30;
+  let cur = state.lo;
+  for (const sec of document.querySelectorAll("#months .month")) {
+    if (sec.getBoundingClientRect().top <= line) cur = Number(sec.dataset.m); else break;
+  }
+  if (cur !== state.cur) {
+    state.cur = cur;
+    renderCals();
+    renderCtrl();
+  }
+  const [y, m] = ym(cur);
+  document.getElementById("curMonth").textContent = `${y}-${pad(m + 1)}`;
+}
+
+function renderCtrl() {
+  document.getElementById("prev").disabled = state.cur <= state.minIdx;
+  document.getElementById("next").disabled = state.cur >= state.maxIdx;
+  document.getElementById("hiOnly").classList.toggle("on", state.hiOnly);
+  for (const c of document.querySelectorAll(".chip")) c.classList.toggle("off", state.hidden.has(c.dataset.c));
+}
+function setHH() { document.documentElement.style.setProperty("--hh", document.querySelector("header").offsetHeight + "px"); }
+window.addEventListener("resize", setHH);
+
+function renderHols() {
+  const list = D.holidays.filter(h => h.date >= TODAY && HOL_IMPORTANT.has(h.country) && !state.hidden.has(h.country))
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const byDate = {};
+  for (const h of list) (byDate[h.date] ??= []).push(h);
+  const items = Object.entries(byDate).slice(0, 10).map(([d, hs]) =>
+    `<tr><td class="num">${d.slice(5)}</td><td>${hs.map(h => esc(h.country)).join("、")}<span class="hn">${esc(hs[0].holiday)}${hs.length > 1 ? " 等" : ""}</span></td></tr>`).join("");
+  document.getElementById("hols").innerHTML = items ? `<div class="holtbl"><h3>接下來休市</h3><table>${items}</table></div>` : "";
+}
+
+// 篩選改變：整段重畫，畫面停在原本看的月份
+function rerender() {
+  const keep = state.cur;
+  renderCtrl(); renderCals(); renderHols();
+  renderAgenda(keep);
+}
+
+function jump(d) {
+  ensureLoaded(monthIdx(d));
+  const el = document.getElementById("d-" + d);
+  if (!el) return;
+  goTo(el.getBoundingClientRect().top + window.scrollY - headerH() - 4, true);
+  el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+}
+
+async function load() {
+  const res = await pubData("calendar");
+  D = await res.json();
+  if (D.error) throw new Error(D.error);
+  VAULT = D.vault;
+  BASIS = D.basis || {};
+  buildLinks(D.notes);
+  prepare();
+  const countries = [...new Set(ROWS.map(r => r.country))].filter(Boolean);
+  const order = ["美國", "中國", "台灣", "香港", "日本", "歐元區", "德國", "英國", "新加坡"];
+  countries.sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99));
+  document.getElementById("ctryChips").innerHTML = countries.map(c => `<span class="chip" data-c="${esc(c)}" title="點一下隱藏／顯示">${esc(c)}</span>`).join("");
+  document.getElementById("stamp").textContent = `今天 ${TODAY}　週${WD[NOW.getDay()]}`;
+  document.querySelector(".colbar table").innerHTML = COLGROUP +
+    `<tr><td></td><td></td><td></td><td>所屬期</td><td style="text-align:right">實際</td><td style="padding-left:4px">對預期</td><td style="text-align:right">預期</td><td style="text-align:right">前值</td><td style="padding-left:14px">近兩年走勢</td></tr>`;
+  document.getElementById("main").hidden = false;
+  setHH();
+  renderCtrl(); renderCals(); renderHols(); renderAgenda();
+  scrollToToday(false);
+  trackCurrent();
+  requestAnimationFrame(() => {
+    let ticking = false;
+    window.addEventListener("scroll", () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => { fillEdges(); trackCurrent(); ticking = false; });
+    }, { passive: true });
+    fillEdges();
+  });
+}
+
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-d], .chip, button");
+  if (!t) return;
+  if (t.dataset.d) { state.sel = state.sel === t.dataset.d ? null : t.dataset.d; renderCals(); if (state.sel) jump(state.sel); return; }
+  if (t.classList.contains("chip")) { const c = t.dataset.c; state.hidden.has(c) ? state.hidden.delete(c) : state.hidden.add(c); rerender(); return; }
+  if (t.id === "prev") scrollToMonth(Math.max(state.minIdx, state.cur - 1));
+  if (t.id === "next") scrollToMonth(Math.min(state.maxIdx, state.cur + 1));
+  if (t.id === "home") scrollToToday(true);
+  if (t.id === "hiOnly") { state.hiOnly = !state.hiOnly; rerender(); }
+});
+
+load().catch(err => {
+  const el = document.getElementById("err");
+  el.hidden = false;
+  el.textContent = "讀不到資料：" + err.message + "";
+  document.getElementById("stamp").textContent = "";
+});
+// 鍵盤快捷鍵：D 回總儀表板、T 回今天、← → 上下個月（終端風 12-19）
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  const k = e.key.toLowerCase();
+  if (k === "d") location.href = "儀表板.html";
+  else if (k === "t") document.getElementById("home").click();
+  else if (k === "arrowleft") document.getElementById("prev").click();
+  else if (k === "arrowright") document.getElementById("next").click();
+});
+</script>
+</body>
+</html>
